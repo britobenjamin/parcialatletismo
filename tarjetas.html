@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjetas Instructivas - Atletismo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #fa709a;
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: #d84a51;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .progress {
+            color: #999;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+        .question {
+            margin-bottom: 30px;
+        }
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-label:hover {
+            background: #ffe8f1;
+            border-color: #fa709a;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        .option-text {
+            flex: 1;
+            color: #333;
+            font-size: 1.05em;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+            display: none;
+        }
+        .result.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+        .result.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        .btn-back, .btn-submit {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(218, 74, 81, 0.4);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(218, 74, 81, 0.4);
+        }
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎴 Tarjetas Instructivas</h1>
+            <div class="progress">Pregunta <span id="current-question">1</span>/50</div>
+        </div>
+        <form id="quiz-form">
+            <div class="question">
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <div class="result" id="result"></div>
+            <div class="button-group">
+                <a href="index.html" class="btn-back">← Volver</a>
+                <button type="button" class="btn-submit" id="submit-btn">Verificar Respuesta</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const quizData = [
+            {question: "¿Para qué rango de edades están destinadas las Tarjetas Instructivas de Miniatletismo IAAF?", options: ["Para niños de 5 a 10 años", "Para niños de 7 a 12 años", "Para jóvenes de 13 a 16 años", "Para adultos de 18 años en adelante", "Para todas las edades sin distinción"], correct: 1},
+            {question: "¿Cuántas tarjetas instructivas se recomiendan por cada evento de Miniatletismo?", options: ["3 tarjetas", "10 tarjetas", "5 tarjetas", "7 tarjetas", "8 tarjetas"], correct: 2},
+            {question: "Las tarjetas instructivas del Miniatletismo, ¿siguen una progresión educativa obligatoria?", options: ["Sí, deben aplicarse en orden estricto", "No, simplemente presentan 5 posibles situaciones de entrenamiento y el formador elige según las necesidades de los niños", "Sí, siempre hay que comenzar desde la tarjeta 1", "Depende del nivel del grupo", "No, cada tarjeta es independiente sin conexión entre ellas"], correct: 1},
+            {question: "¿Por qué el Salto en Alto NO se incluye en la competencia de Miniatletismo IAAF?", options: ["Porque requiere demasiado equipamiento costoso", "Porque las competencias son extensas, la caída puede ser peligrosa y el Fosbury Flop es demasiado complejo para niños", "Porque no es un deporte olímpico reconocido", "Porque no hay suficientes entrenadores especializados", "Porque es menos importante que otros saltos"], correct: 1},
+            {question: "¿Por qué la prueba de Marcha no se incluye en la competencia de Miniatletismo IAAF?", options: ["Porque la técnica de marcha es difícil de dominar para los niños", "Porque es muy lenta y aburre al público", "Porque la marcha no tiene valor educativo", "Porque los niños se cansen demasiado", "Porque no hay jueces especializados disponibles"], correct: 0},
+            {question: "¿Qué habilidades requiere el evento de Relevos de Velocidad/Vallas en el Miniatletismo?", options: ["Solo la velocidad máxima en línea recta", "Dominio del pasaje de obstáculos bajos a velocidad y habilidad para organizar los pasos en distancias determinadas", "Únicamente la técnica de traspaso del testimonio", "Solo la capacidad de saltar obstáculos", "Principalmente la resistencia cardiovascular"], correct: 1},
+            {question: "En el pasaje de obstáculos del Relevo de Velocidad/Vallas, ¿qué actitud tienen habitualmente los principiantes ante los obstáculos?", options: ["Se lanzan a alta velocidad sin ningún ajuste", "Caen en posición segura con apoyo de ambos pies y con frecuencia desaceleran antes del obstáculo", "Saltan demasiado alto perdiendo tiempo", "Ignoran completamente los obstáculos", "Aceleran después de cada obstáculo"], correct: 1},
+            {question: "¿Cuál es el objetivo de la Tarjeta Instructiva 4 en Relevos de Velocidad/Vallas?", options: ["Mejorar la aceleración antes del obstáculo", "Mejorar el pasaje del testimonio (toma y liberación a nivel de cadera a velocidad de carrera)", "Aumentar la frecuencia de pasos entre vallas", "Desarrollar la fuerza explosiva de las piernas", "Practicar la respiración durante el relevo"], correct: 1},
+            {question: "En la Tarjeta 5 de Relevos de Velocidad/Vallas, ¿a qué distancia se separan los dos participantes para el traspaso del testimonio con salida simultánea?", options: ["5 metros", "20 metros", "10 metros", "15 metros", "25 metros"], correct: 2},
+            {question: "¿Cuál es un punto clave en el traspaso del testimonio según las tarjetas instructivas?", options: ["Mirar siempre hacia el compañero que entrega para no errar la toma", "Ninguno de los participantes debe desacelerar y el testimonio no debe caerse", "El corredor saliente debe pararse para recibir con precisión", "El testimonio debe pasarse a la altura de la cabeza", "Solo el corredor entrante debe correr rápido"], correct: 1},
+            {question: "¿Qué demanda el evento de Carrera de Resistencia de 8 minutos?", options: ["Correr a máxima velocidad todo el tiempo", "Obedecer la velocidad de carrera dentro de estrictos requisitos de velocidad en un contexto de equipo individual", "Recorrer la mayor distancia posible en carreras cortas con descansos", "Solo entrenar la resistencia anaeróbica", "Correr sin parar durante 8 minutos consecutivos"], correct: 1},
+            {question: "¿Cuál es el objetivo de la Tarjeta 1 de la Carrera de Resistencia de 8 minutos?", options: ["Aprender a correr en grupo con una cuerda", "Controlar la velocidad de carrera sobre distancias de 100 a 200 metros", "Regular la respiración durante el esfuerzo", "Alcanzar la máxima velocidad posible", "Saltar obstáculos durante la carrera"], correct: 1},
+            {question: "En la Carrera de Resistencia de 8 minutos, ¿cuál es la actitud habitual del principiante respecto a la velocidad?", options: ["Tienden a mantener siempre la misma velocidad baja", "Tendrán gran dificultad en seguir las instrucciones y correr a una velocidad regular determinada", "Corren demasiado lento pero con buena técnica", "Corren demasiado rápido desde el inicio", "Alternan velocidades constantemente sin control"], correct: 1},
+            {question: "En la Tarjeta 4 de la Carrera de Resistencia, ¿qué implemento se usa para que los niños aprendan a correr en grupo?", options: ["Conos de colores", "Una cuerda u otro implemento que los une entre sí", "Testimonios de relevos", "Cintas marcadoras", "Banderas de colores"], correct: 1},
+            {question: "¿Cuál es el objetivo de la Tarjeta 2 de la Carrera de Resistencia de 8 minutos?", options: ["Mejorar la velocidad máxima", "Regular la respiración durante el esfuerzo físico", "Aprender a ajustar el paso al de otro corredor", "Desarrollar fuerza en las piernas", "Practicar cambios de dirección"], correct: 1},
+            {question: "¿Qué es la Carrera de Fórmula Uno en el Miniatletismo?", options: ["Una carrera en karts motorizados adaptados para niños", "Un compendio de problemas y situaciones de carrera que incluye rol hacia adelante, pasaje de obstáculos, slalom y carrera en curva", "Una carrera de velocidad pura en línea recta con arrancada desde tacos", "Una competencia de resistencia en circuito cerrado", "Un evento de relevos con 4 participantes"], correct: 1},
+            {question: "¿Cuál es la distancia máxima recomendada en el circuito de la Carrera de Fórmula Uno?", options: ["100 metros", "200 metros", "60-70 metros", "150 metros", "80 metros"], correct: 2},
+            {question: "En la Tarjeta 1 de Fórmula Uno, ¿qué debe hacer el participante al completar el rol hacia adelante?", options: ["Extender los miembros inferiores para caer parado", "Mantener el mentón sobre el pecho y apoyarse sobre las manos para salir en carrera", "Girar hacia atrás para ganar impulso", "Permanecer acostado brevemente", "Realizar otro rol consecutivo"], correct: 1},
+            {question: "En la Tarjeta 3 de Fórmula Uno (slalom), ¿cuál es la actitud habitual del principiante?", options: ["Corren demasiado rápido sin mirar los conos", "Tienden a modificar su paso y la postura fuera de la dirección de desplazamiento para completar el slalom", "Se detienen antes de cada cono para ajustar la dirección", "Ignoran los conos completamente", "Saltan sobre los conos en lugar de esquivarlos"], correct: 1},
+            {question: "En la Tarjeta 4 de Fórmula Uno (carrera en curva), ¿qué instrucción se da al participante?", options: ["Reducir la velocidad en cada curva para no perder equilibrio", "Correr lo más regular posible e inclinarse hacia el interior de la curva", "Aumentar la frecuencia de pasos en la curva", "Mantener el torso vertical durante toda la curva", "Girar la cabeza hacia el lado opuesto de la curva"], correct: 1},
+            {question: "¿Qué capacidades pone énfasis el Salto en sentadilla hacia adelante?", options: ["Solo la fuerza de los miembros inferiores", "La fuerza de los miembros inferiores, la coordinación entre brazos y piernas, la acción simétrica y la aceptación de la inestabilidad hacia adelante", "La velocidad y la resistencia aeróbica", "Principalmente la flexibilidad", "Solo el equilibrio dinámico"], correct: 1},
+            {question: "En la Tarjeta 1 del Salto en sentadilla, ¿cuál es la actitud del principiante al caer?", options: ["Cae perfectamente sobre ambos pies con el tronco erguido", "Siempre mira sus pies al caer y tiene una posición desordenada del cuerpo sin concentración en miembros inferiores", "Se lanza hacia adelante sin control", "Cae de lado evitando el impacto frontal", "Se detiene antes de caer"], correct: 1},
+            {question: "¿Qué requiere el evento de Escalera de Velocidad?", options: ["Correr a máxima velocidad sin obstáculos", "Precisión en los apoyos a velocidad de carrera y habilidad para crear alta frecuencia de apoyos", "Dominar el salto vertical desde parado", "Saltar obstáculos de manera uniforme", "Correr en línea recta a velocidad constante"], correct: 1},
+            {question: "En la Tarjeta 1 de la Escalera de Velocidad, ¿qué implemento se usa para trabajar la secuencia de despegue?", options: ["Un metrónomo digital", "Un tambor o música con distintas frecuencias de tiempos", "Un silbato con señales regulares", "Conos de colores distribuidos", "Una cuerda de saltar"], correct: 1},
+            {question: "En la Tarjeta 4 de la Escalera de Velocidad, ¿a qué distancia están los conos en el ejercicio de pseudo-giros?", options: ["4 metros", "8 metros", "15 metros", "10 metros", "12 metros"], correct: 1},
+            {question: "¿Qué capacidades trabaja el evento de Salto a la Cuerda?", options: ["Fuerza y velocidad de reacción únicamente", "Coordinación entre brazos y piernas y mínimo dominio del despegue con ambos pies", "Resistencia aeróbica y flexibilidad", "Solo la velocidad de reacción", "Principalmente la resistencia muscular"], correct: 1},
+            {question: "En la Tarjeta 1 del Salto a la Cuerda, ¿cuál es la actitud del principiante?", options: ["Saltan correctamente pero pierden el ritmo al aumentar la velocidad", "Siempre permanecen en su posición de movimiento, no tienen idea precisa de la trayectoria de la cuerda y saltan hacia adelante en vez de hacia arriba", "Coordinan bien los brazos pero no pueden saltar alto", "Realizan saltos perfectos desde el inicio", "Se cuelgan de la cuerda"], correct: 1},
+            {question: "¿Cuál es el objetivo de la Tarjeta 4 del Salto a la Cuerda?", options: ["Dominar el salto a la cuerda con rotaciones laterales", "Mejorar el dominio del Salto a la Cuerda con pasos (trotando sobre trayectos rectos y diferentes)", "Experimentar el salto individual con la cuerda propia", "Realizar dobles saltos consecutivos", "Saltar a la máxima velocidad posible"], correct: 1},
+            {question: "¿Qué requiere el evento de Rebote Cruzado?", options: ["Dominio del despegue con ambos pies usando retorno muscular y control motor en ejercicio prolongado", "Correr a máxima velocidad zigzagueando entre conos", "Lanzar un implemento con retorno muscular desde posición estática", "Saltar sobre una línea dibujada", "Realizar giros constantes sobre un eje"], correct: 0},
+            {question: "En la Tarjeta 1 del Rebote Cruzado, ¿qué actividad lúdica se propone?", options: ["Jugar al handball con saltos", "Jugar a la rayuela en diferentes trazados despegando con los dos pies", "Realizar carreras de relevos con obstáculos", "Jugar a la cuerda con saltos", "Jugar fútbol saltando"], correct: 1},
+            {question: "¿Qué requiere el Salto Triple en un área limitada?", options: ["Solo fuerza de piernas y velocidad", "Dominio de la precisión en la carrera de aproximación, técnica de salto y secuencia hop/step (rebote/paso)", "Precisión en el aterrizaje dentro de un área marcada", "Solo velocidad de desplazamiento", "Principalmente coordinación de brazos"], correct: 1},
+            {question: "En todas las situaciones de eventos de saltos múltiples, ¿cuál es la prioridad?", options: ["La velocidad máxima en la carrera de aproximación", "La regularidad del salto", "La distancia alcanzada en cada intento", "El equilibrio en la caída", "La altura del salto"], correct: 1},
+            {question: "En la Tarjeta 1 del Salto Triple Limitado, ¿cuál es la actitud del principiante ante la zona de salto?", options: ["Acelera demasiado y supera la zona de despegue", "Desacelera antes de la zona de salto y mira al suelo, abandonando el comportamiento regular del salto", "Realiza el despegue desde el lugar incorrecto pero con buena velocidad", "Realiza el despegue perfectamente", "Reduce la velocidad significativamente"], correct: 1},
+            {question: "¿Qué dificultad tienen los principiantes en la secuencia rebote/paso del salto triple?", options: ["Realizan rebotes grandes y pasos pequeños", "Siempre realizan pequeños rebotes y grandes pasos, se desvían de la trayectoria y no usan bien los segmentos libres", "Coordinan bien los brazos pero pierden velocidad en la caída", "Saltan demasiado alto", "No pueden mantener el ritmo"], correct: 1},
+            {question: "En la Tarjeta 5 del Salto Triple Limitado, ¿con qué distancia entre marcas intenta el participante organizar la carrera de aproximación?", options: ["Cada 5 metros", "Cada 50 metros", "Cada 20 metros", "Cada 10 metros", "Cada 15 metros"], correct: 2},
+            {question: "¿Qué peso máximo se recomienda para los implementos en el Lanzamiento de la Jabalina para Niños?", options: ["2 kg máximo", "0,5 kg máximo", "1 kg máximo", "1,5 kg máximo", "3 kg máximo"], correct: 1},
+            {question: "En el Lanzamiento de Rodillas (Tarjeta 2), ¿cuál es la instrucción clave para el atleta?", options: ["Lanzar con impulso de la cadera hacia atrás", "Mantener una posición bien equilibrada y bloquear la pelvis durante el lanzamiento", "Rotar el tronco lo más rápido posible antes de soltar el implemento", "Usar los brazos para ganar velocidad", "Flexionar las rodillas durante el lanzamiento"], correct: 1},
+            {question: "¿Cuál es el análisis del Lanzamiento de Precisión en el Miniatletismo?", options: ["Lanzar un implemento pesado lo más lejos posible", "Lanzar un implemento liviano a un objetivo, dominando el equilibrio, controlando la acción y la intensidad", "Lanzar rotacionalmente para máxima distancia", "Lanzar desde diferentes ángulos", "Lanzar con una sola mano siempre"], correct: 1},
+            {question: "En el Lanzamiento Rotacional, ¿por qué se considera un lanzamiento de 'alto riesgo'?", options: ["Porque los implementos son muy pesados", "Porque el movimiento rotacional puede dirigir el implemento hacia zonas con otros participantes si no se organiza bien el grupo y el área", "Porque los niños pueden lastimarse la espalda con la rotación", "Porque requiere mucho espacio", "Porque es difícil de aprender"], correct: 1},
+            {question: "En el Lanzamiento hacia Atrás de la Pelota Medicinal, ¿cuál es la actitud habitual del principiante?", options: ["Mantienen perfectamente el cuerpo recto durante el lanzamiento", "No utilizan las piernas/pies, mantienen los talones en el suelo y el lanzamiento no es preciso ni vertical", "Pierden el equilibrio hacia adelante después de lanzar", "Lanzan demasiado alto", "Se caen durante el lanzamiento"], correct: 1},
+            {question: "¿Cuál es el peso máximo recomendado para la pelota medicinal en el Lanzamiento hacia Atrás?", options: ["5 kg", "2 kg", "500 gramos", "3 kg", "1 kg"], correct: 1},
+            {question: "En el Lanzamiento de la Jabalina para Jóvenes (Tarjeta 1), ¿cuál es la posición de salida recomendada?", options: ["De espaldas a la dirección del lanzamiento con giro", "Desde posición de parado con las caderas en dirección del lanzamiento y el brazo de lanzamiento elevado al máximo", "Corriendo de frente con pasos cruzados desde el inicio", "De lado al área de lanzamiento", "Con los pies juntos al inicio"], correct: 1},
+            {question: "En el Lanzamiento del Disco para Jóvenes, ¿cuál es la actitud del principiante respecto a la toma del disco?", options: ["Sostienen el disco solo con los dedos sin el pulgar", "Sostienen el disco con toda la mano incluyendo el pulgar, lo que impide un lanzamiento efectivo", "No logran sostener el disco debido a su peso", "Sostienen el disco sobre la palma", "Lo sostienen con una sola mano muy floja"], correct: 1},
+            {question: "¿Qué habilidades requiere el Salto con Garrocha en el Miniatletismo?", options: ["Solo la velocidad en la carrera de aproximación", "Dominar el transporte de la garrocha y lograr un despegue equilibrado desde la garrocha para una trayectoria acentuada", "La fuerza de los brazos para elevar la garrocha", "Solo la coordinación de brazos", "Principalmente el equilibrio"], correct: 1},
+            {question: "En la Tarjeta 1 del Salto con Garrocha, ¿cuál es la actitud del principiante?", options: ["Saltan bien pero sueltan la garrocha antes de tiempo", "Saltan sin despegar desde la garrocha, no la empujan hacia adelante y con frecuencia la dejan caer durante la acción", "Se cuelgan bien de la garrocha pero no logran elevar los pies", "Realizan el salto perfectamente", "Se impulsan demasiado desde el inicio"], correct: 1},
+            {question: "En la Tarjeta Técnica para garrochistas, ¿cuál es la organización correcta del brazo/pie para un lanzador que despega desde el pie izquierdo?", options: ["La mano de arriba es la izquierda", "Puede usar cualquiera de las dos manos", "La mano de arriba es la derecha", "Ambas manos al mismo nivel", "La mano de arriba debe estar relajada"], correct: 2},
+            {question: "¿Qué requiere el Salto en Largo con Garrocha para distancia y altura?", options: ["Solo empujar la garrocha hacia adelante", "Empujar la garrocha hacia adelante y despegar desde ella para lograr una gran trayectoria, además de sortear una altura máxima", "Correr y soltar la garrocha antes del salto", "Solo velocidad en la carrera", "Principalmente coordinación de brazos"], correct: 1},
+            {question: "¿Cuáles son las dos características básicas de la técnica de Marcha según las tarjetas instructivas?", options: ["Mantener contacto con el suelo en todo momento y extender la pierna de apoyo en la posición recta vertical", "Correr a velocidad constante y mantener los brazos quietos", "Apoyar sobre la punta de los pies y mantener la cabeza inclinada hacia adelante", "Saltar constantemente mientras se avanza", "Mantener las rodillas siempre flexionadas"], correct: 0},
+            {question: "¿Qué demanda el evento de Carrera de Resistencia Progresiva?", options: ["Correr lo más rápido posible desde el inicio", "Control de velocidad, habilidades aeróbicas y una estrategia de ahorro implementada al comienzo de la carrera", "Correr en grupos sin importar la velocidad individual", "Realizar cambios de velocidad constantes", "Correr en línea recta sin variaciones"], correct: 1},
+            {question: "¿Cuál es el principio de seguridad general que se repite en TODOS los eventos del Miniatletismo con implementos?", options: ["Siempre usar implementos de máximo peso para que el esfuerzo sea real", "Seleccionar implementos seguros, organizar bien el grupo, el tiempo y el espacio durante la secuencia de lanzamiento o ejecución", "Los niños deben practicar solos para no distraerse", "Usar implementos de diferentes pesos", "No necesita haber supervisión durante la práctica"], correct: 1}
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledQuizData = [];
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function prepareQuizData() {
+            shuffledQuizData = shuffle(quizData).map(q => {
+                const optionsWithIndex = q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+                const shuffledOptions = shuffle(optionsWithIndex);
+                const newCorrectIndex = shuffledOptions.findIndex(opt => opt.originalIndex === q.correct);
+                return {
+                    question: q.question,
+                    options: shuffledOptions.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" />
+                    <span class="option-text">${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+            answered = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Verificar Respuesta';
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (!answered) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (!selected) {
+                    alert('Por favor selecciona una respuesta');
+                    return;
+                }
+                const selectedIndex = parseInt(selected.value);
+                const isCorrect = selectedIndex === shuffledQuizData[currentQuestion].correct;
+                const resultDiv = document.getElementById('result');
+                if (isCorrect) {
+                    resultDiv.className = 'result correct';
+                    resultDiv.textContent = '✓ ¡Correcto!';
+                    score++;
+                } else {
+                    resultDiv.className = 'result incorrect';
+                    resultDiv.textContent = '✗ Incorrecto. La respuesta correcta es: ' + shuffledQuizData[currentQuestion].options[shuffledQuizData[currentQuestion].correct];
+                }
+                resultDiv.style.display = 'block';
+                document.getElementById('submit-btn').textContent = 'Siguiente';
+                answered = true;
+            } else {
+                currentQuestion++;
+                if (currentQuestion < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        });
+
+        function showFinalScore() {
+            document.getElementById('quiz-form').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 2em; color: #d84a51; margin-bottom: 20px;">¡Quiz Completado!</h2>
+                    <div style="font-size: 3em; color: #fa709a; margin-bottom: 20px;">${score}/${shuffledQuizData.length}</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        ${score === shuffledQuizData.length ? '¡Puntuación perfecta!' : score >= 45 ? '¡Excelente!' : score >= 35 ? '¡Muy bien!' : score >= 25 ? 'Buen trabajo' : 'Intenta nuevamente'}
+                    </p>
+                    <a href="index.html" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        prepareQuizData();
+        loadQuestion();
+    </script>
+</body>
+</html>

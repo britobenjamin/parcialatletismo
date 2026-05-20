@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metodología de la Enseñanza - Atletismo Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f7971e;
+            padding-bottom: 15px;
+        }
+        h1 {
+            color: #e07b00;
+            font-size: 2em;
+        }
+        .progress {
+            color: #666;
+            font-size: 0.95em;
+        }
+        .question {
+            margin-bottom: 30px;
+        }
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-label:hover {
+            background: #fff8eb;
+            border-color: #f7971e;
+        }
+        .option-label input {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+        .option-label input:checked + .option-text {
+            color: #e07b00;
+            font-weight: bold;
+        }
+        .option-text {
+            flex: 1;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: white;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247, 151, 30, 0.4);
+        }
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5576c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📖 Metodología</h1>
+            <div class="progress">Pregunta <span id="current-question">1</span>/50</div>
+        </div>
+        <form id="quiz-form">
+            <div class="question">
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <div class="result" id="result"></div>
+            <div class="button-group">
+                <a href="index.html" class="btn-back" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">← Volver</a>
+                <button type="button" class="btn-submit" id="submit-btn">Verificar Respuesta</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const quizData = [
+            {
+                question: "¿Cuál es la principal diferencia entre el atletismo escolar y el atletismo de competencia?",
+                options: [
+                    "El atletismo escolar usa materiales más económicos que el competitivo",
+                    "El atletismo escolar se orienta a objetivos educativos y formativos, mientras el competitivo busca el rendimiento deportivo",
+                    "El atletismo competitivo no tiene reglas fijas, mientras el escolar sí",
+                    "El atletismo escolar se practica solo en interiores, el competitivo al aire libre",
+                    "No existe diferencia significativa entre ambos contextos"
+                ],
+                correct: 1
+            },
+            {
+                question: "Según Blázquez Sánchez (1995), ¿cómo debe entenderse el deporte escolar?",
+                options: [
+                    "Como una preparación para el deporte de alto rendimiento",
+                    "Como un medio educativo que favorece el desarrollo integral del alumnado",
+                    "Como una actividad recreativa sin objetivos pedagógicos",
+                    "Como un sistema de selección de talentos deportivos desde edades tempranas",
+                    "Como una disciplina orientada exclusivamente al rendimiento físico"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué sostiene Sánchez Bañuelos (1996) sobre la enseñanza del deporte en contexto educativo?",
+                options: [
+                    "Que debe centrarse en el aprendizaje progresivo de habilidades motrices evitando la especialización temprana",
+                    "Que los alumnos deben competir desde el inicio para motivarse",
+                    "Que la técnica debe enseñarse de manera rígida y sistemática desde edades tempranas",
+                    "Que el docente debe priorizar el resultado por encima del proceso de aprendizaje",
+                    "Que la competencia formal es el mejor motivador para el aprendizaje motor"
+                ],
+                correct: 0
+            },
+            {
+                question: "Según Devís Devís y Peiró Velert (1992), ¿qué debe promover el deporte en la escuela?",
+                options: [
+                    "La selección temprana de talentos deportivos",
+                    "Experiencias inclusivas que favorezcan la autonomía, la cooperación y la reflexión sobre la práctica motriz",
+                    "La especialización técnica desde edades tempranas",
+                    "La medición sistemática de marcas y récords personales",
+                    "La separación por niveles de rendimiento desde el inicio"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es la periodización del entrenamiento según Bompa (2000)?",
+                options: [
+                    "La selección de atletas según sus capacidades físicas",
+                    "La planificación estructurada de las cargas de trabajo para el desarrollo del rendimiento",
+                    "La evaluación de las marcas en competencias oficiales",
+                    "El conjunto de ejercicios técnicos para cada disciplina del atletismo",
+                    "El proceso de clasificación de atletas según su nivel de desarrollo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de las siguientes afirmaciones describe mejor al atletismo competitivo según Carr (1999)?",
+                options: [
+                    "Implica un alto nivel de especialización técnica y planificación sistemática del entrenamiento",
+                    "Prioriza la participación de todos los atletas por encima del resultado",
+                    "Se basa en actividades lúdicas adaptadas a cada atleta",
+                    "Evita la especialización temprana para favorecer el desarrollo integral",
+                    "No requiere planificación formal dado que el talento natural es suficiente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es una característica clave del atletismo escolar en cuanto a sus propuestas didácticas?",
+                options: [
+                    "Son rígidas y no permiten modificaciones",
+                    "Reproducen fielmente el modelo del deporte federado",
+                    "Son flexibles, permitiendo modificar distancias, materiales y reglas para facilitar el aprendizaje",
+                    "Están diseñadas exclusivamente para alumnos con alta condición física",
+                    "Se centran únicamente en la corrección técnica de cada disciplina"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuántas etapas metodológicas se describen para la enseñanza del atletismo en el ámbito escolar?",
+                options: [
+                    "Dos etapas",
+                    "Cuatro etapas",
+                    "Tres etapas",
+                    "Cinco etapas",
+                    "Seis etapas"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el objetivo principal de la primera etapa metodológica llamada 'Familiarización con el movimiento'?",
+                options: [
+                    "Que los estudiantes corrijan sus errores técnicos básicos",
+                    "Que los estudiantes experimenten diversas formas de movimiento y reconozcan sus posibilidades motrices",
+                    "Desarrollar la fuerza y la resistencia de manera sistemática",
+                    "Aprender la técnica correcta de cada disciplina atlética desde el inicio",
+                    "Evaluar las capacidades físicas de cada estudiante para clasificarlos por nivel"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En la etapa de familiarización se busca la ejecución correcta de la técnica?",
+                options: [
+                    "Sí, es el objetivo principal desde el inicio",
+                    "Solo para las carreras, no para saltos ni lanzamientos",
+                    "No, se busca que los estudiantes exploren y experimenten el movimiento libremente",
+                    "Sí, pero solo en grupos reducidos con corrección individual",
+                    "Solo cuando el docente lo considera necesario según el nivel del grupo"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes ejemplos corresponde a la etapa de familiarización en carreras?",
+                options: [
+                    "Ejercicios de skipping y talones a glúteos",
+                    "Carreras de velocidad con arrastres",
+                    "Juegos de persecución y carreras con cambios de dirección",
+                    "Carreras con partida baja cronometradas",
+                    "Ejercicios de zancada con conos y marcadores"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué se trabaja en la etapa de 'Ejercicios de asimilación técnica'?",
+                options: [
+                    "El desarrollo de capacidades condicionales como fuerza y resistencia",
+                    "La exploración libre del movimiento sin corrección técnica",
+                    "Aspectos específicos del gesto técnico de forma simplificada",
+                    "La competencia formal entre estudiantes del grupo",
+                    "La aplicación de la técnica en situaciones de máxima intensidad"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes es un ejemplo de ejercicio de asimilación técnica en saltos?",
+                options: [
+                    "Saltos sobre líneas con cambios de dirección",
+                    "Multisaltos y saltos en profundidad",
+                    "Ejercicios de batida y práctica de caída en colchoneta o arena",
+                    "Saltos de longitud con cronómetro y medición oficial",
+                    "Juegos de salto libre con obstáculos a superar"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es la capacidad principal que se desarrolla en los ejercicios de aplicación para saltos?",
+                options: [
+                    "Resistencia aeróbica",
+                    "Fuerza explosiva",
+                    "Coordinación general",
+                    "Flexibilidad articular",
+                    "Resistencia muscular localizada"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué característica distingue a los ejercicios de aplicación respecto a los anteriores?",
+                options: [
+                    "Tienen menor especificidad deportiva y son más lúdicos",
+                    "Se aproximan a las demandas físicas y técnicas propias de cada prueba del atletismo",
+                    "Se basan únicamente en juegos de exploración motriz",
+                    "Están diseñados para ser realizados sin supervisión docente",
+                    "Solo se aplican en la fase final del año lectivo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la capacidad principal que se desarrolla en los ejercicios de aplicación para carreras?",
+                options: [
+                    "Fuerza explosiva",
+                    "Resistencia aeróbica",
+                    "Velocidad y potencia",
+                    "Flexibilidad y movilidad articular",
+                    "Coordinación óculo-motriz"
+                ],
+                correct: 2
+            },
+            {
+                question: "En los ejercicios de aplicación para lanzamientos, ¿qué tipo de capacidad se trabaja principalmente?",
+                options: [
+                    "Velocidad de reacción",
+                    "Fuerza específica de lanzamiento",
+                    "Resistencia a la fatiga",
+                    "Equilibrio dinámico",
+                    "Capacidad aeróbica"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué describe mejor el cuadro metodológico de síntesis de las etapas de enseñanza?",
+                options: [
+                    "Familiarización (exploración lúdica) → Asimilación técnica (gesto técnico simplificado) → Aplicación (capacidades condicionales específicas)",
+                    "Aplicación → Asimilación técnica → Familiarización",
+                    "Asimilación técnica → Familiarización → Aplicación",
+                    "Familiarización → Aplicación → Asimilación técnica",
+                    "Aplicación → Familiarización → Asimilación técnica"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cómo define Delgado (1991) a los métodos didácticos?",
+                options: [
+                    "Como las estrategias de evaluación que usa el docente",
+                    "Como los caminos que permiten alcanzar el aprendizaje en los estudiantes y lograr los objetivos educativos",
+                    "Como los recursos materiales utilizados en clase",
+                    "Como el conjunto de normas que regulan la conducta en clase",
+                    "Como los sistemas de calificación del rendimiento deportivo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes NO es uno de los tres métodos de enseñanza más utilizados en Educación Física según el material?",
+                options: [
+                    "Mando directo",
+                    "Resolución de problemas",
+                    "Descubrimiento guiado",
+                    "Asignación de tareas",
+                    "Mando indirecto"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la característica principal del método de mando directo?",
+                options: [
+                    "El alumno toma todas las decisiones sobre su aprendizaje",
+                    "Alto grado de control por parte del docente, quien establece consignas y dirige la ejecución",
+                    "Se basa en juegos sin intervención del docente",
+                    "Permite que cada alumno trabaje a su propio ritmo y según sus intereses",
+                    "Promueve la reflexión autónoma del alumno sobre su propio movimiento"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué consiste el descubrimiento guiado como método de enseñanza?",
+                options: [
+                    "El profesor da todas las respuestas antes de que el alumno practique",
+                    "El profesor plantea preguntas e indicios que orientan a los estudiantes hacia la solución por sí mismos",
+                    "Los alumnos trabajan en total autonomía sin intervención docente",
+                    "Se basa en la repetición sistemática de gestos técnicos sin reflexión",
+                    "El docente evalúa y corrige cada movimiento de manera inmediata"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ventaja ofrece el método de asignación de tareas a los estudiantes?",
+                options: [
+                    "Permite mayor control del docente sobre cada movimiento",
+                    "Favorece la responsabilidad individual y permite adaptar el ritmo de aprendizaje a las posibilidades de cada uno",
+                    "Obliga a todos los alumnos a trabajar al mismo ritmo",
+                    "Elimina la necesidad de intervención docente durante la práctica",
+                    "Garantiza que todos los alumnos alcancen el mismo nivel técnico"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes métodos estimula la reflexión y exploración motriz del alumno?",
+                options: [
+                    "Mando directo",
+                    "Asignación de tareas",
+                    "Descubrimiento guiado",
+                    "Repetición técnica sistemática",
+                    "Circuito de estaciones cerradas"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿En qué situaciones del atletismo es más apropiado usar el mando directo?",
+                options: [
+                    "Cuando se busca que los alumnos descubran libremente la técnica",
+                    "Cuando se enseñan aspectos técnicos específicos que requieren demostración clara del profesor",
+                    "Cuando los alumnos trabajan en grupos de manera autónoma",
+                    "Cuando se realizan juegos de exploración motriz al inicio de la unidad",
+                    "Cuando el objetivo es desarrollar la creatividad motriz del alumno"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué enfoque ha predominado históricamente en la enseñanza del atletismo?",
+                options: [
+                    "El enfoque ludotécnico basado en juegos modificados",
+                    "El enfoque técnico, centrado en explicación, demostración y repetición de gestos técnicos",
+                    "El enfoque humanista basado en la exploración libre",
+                    "El enfoque cooperativo centrado en el trabajo grupal",
+                    "El enfoque comprensivo basado en la táctica deportiva"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué problema puede generar el modelo técnico cuando se aplica de manera rígida en el ámbito escolar?",
+                options: [
+                    "Que los alumnos aprendan demasiado rápido y se aburran",
+                    "Que el docente pierda el control del grupo",
+                    "Desmotivación en los estudiantes, especialmente en edades tempranas, por la repetición constante de ejercicios técnicos",
+                    "Que los estudiantes alcancen niveles técnicos demasiado elevados para su edad",
+                    "Que los alumnos no respeten las normas de la clase"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué propone el modelo técnico o tradicional como punto de partida en la enseñanza?",
+                options: [
+                    "Juegos modificados con reglas adaptadas",
+                    "Exploración libre del movimiento por parte del alumno",
+                    "Explicación y demostración del movimiento correcto, seguido de ejercicios para reproducir la técnica",
+                    "Competencias formales desde las primeras sesiones",
+                    "Reflexión colectiva sobre los gestos técnicos antes de practicarlos"
+                ],
+                correct: 2
+            },
+            {
+                question: "Según Metzler (2005), ¿qué propone el modelo ludotécnico?",
+                options: [
+                    "Enseñar las disciplinas deportivas exclusivamente mediante repetición técnica",
+                    "Enseñar mediante juegos modificados que incorporan reglas o elementos técnicos propios de la actividad",
+                    "Eliminar completamente el aprendizaje técnico del atletismo escolar",
+                    "Separar el juego del aprendizaje técnico en fases independientes",
+                    "Aplicar el modelo de competencia oficial desde las primeras etapas escolares"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es una ventaja principal del modelo ludotécnico frente al modelo técnico tradicional?",
+                options: [
+                    "Permite una corrección técnica más precisa y rigurosa",
+                    "El juego mantiene la motivación de los participantes mientras aprenden los fundamentos técnicos",
+                    "Es más rápido para enseñar la técnica correcta",
+                    "Requiere menos material y espacio que el modelo técnico",
+                    "Permite evaluar el rendimiento de forma más objetiva"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿A qué edades o contextos resulta especialmente adecuado el modelo ludotécnico?",
+                options: [
+                    "Solo para atletas de alto rendimiento",
+                    "Únicamente para adultos mayores",
+                    "Al ámbito escolar, permitiendo adaptar el contenido técnico a las características de los estudiantes",
+                    "Exclusivamente para deportistas de nivel intermedio en clubes",
+                    "Solo para contextos de educación especial y necesidades específicas"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuántas fases tiene la estructura del modelo ludotécnico?",
+                options: [
+                    "Dos fases",
+                    "Cuatro fases",
+                    "Tres fases",
+                    "Cinco fases",
+                    "Seis fases"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la primera fase del modelo ludotécnico?",
+                options: [
+                    "Reflexión y puesta en común",
+                    "Propuestas ludotécnicas con juegos modificados",
+                    "Presentación global y propuesta de desafíos",
+                    "Ejercicios de asimilación técnica",
+                    "Aplicación de las capacidades condicionales"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué ocurre en la segunda fase del modelo ludotécnico llamada 'propuestas ludotécnicas'?",
+                options: [
+                    "El docente explica la técnica sin que los alumnos practiquen",
+                    "Se desarrollan juegos modificados que incorporan reglas relacionadas con la técnica de la disciplina atlética",
+                    "Los alumnos practican libremente sin guía del docente",
+                    "Se realiza la evaluación de los aprendizajes logrados",
+                    "Los alumnos observan demostraciones del docente sin participar"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué caracteriza a la tercera fase del modelo ludotécnico, llamada 'propuestas globales'?",
+                options: [
+                    "Son juegos simples de un solo elemento técnico",
+                    "Se trabaja únicamente la técnica de manera analítica",
+                    "Se plantean situaciones de juego más complejas que requieren integrar los elementos técnicos aprendidos",
+                    "Los alumnos practican de forma individual sin interacción grupal",
+                    "Se realiza una evaluación formal del rendimiento técnico"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el propósito de la última fase del modelo ludotécnico: reflexión y puesta en común?",
+                options: [
+                    "Evaluar con notas a cada alumno según su rendimiento",
+                    "Analizar la actividad realizada, revisar los elementos técnicos trabajados y destacar los aspectos más relevantes del aprendizaje",
+                    "Repetir todos los ejercicios realizados durante la sesión",
+                    "Planificar las actividades de la siguiente sesión con los alumnos",
+                    "Seleccionar a los alumnos con mejor desempeño para actividades avanzadas"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Con qué propuesta internacional se relaciona estrechamente el modelo ludotécnico?",
+                options: [
+                    "Con las ligas de atletismo profesional europeas",
+                    "Con el mini atletismo impulsado por organizaciones deportivas internacionales",
+                    "Con los planes de entrenamiento de la IAAF para alto rendimiento",
+                    "Con los programas de atletismo universitario de América Latina",
+                    "Con los campeonatos mundiales de atletismo juvenil"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ventajas ofrece el mini atletismo basado en el modelo ludotécnico?",
+                options: [
+                    "Favorece el desarrollo motor, la participación activa y el disfrute de la actividad física sin presión competitiva",
+                    "Permite a los niños competir en categorías oficiales de atletismo",
+                    "Reemplaza completamente la técnica deportiva por actividades recreativas",
+                    "Está diseñado para identificar y seleccionar talentos deportivos desde temprana edad",
+                    "Elimina cualquier componente técnico del aprendizaje atlético"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la definición de método de enseñanza según el material?",
+                options: [
+                    "El conjunto de materiales y recursos físicos utilizados en la clase",
+                    "El sistema de evaluación del aprendizaje motor de los estudiantes",
+                    "El conjunto de momentos, técnicas y recursos organizados lógicamente para dirigir el aprendizaje del alumno hacia metas formativas",
+                    "El cronograma de actividades previsto para cada sesión de clase",
+                    "El listado de objetivos curriculares que debe alcanzar cada estudiante"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Con qué otros conceptos suele vincularse el método de enseñanza?",
+                options: [
+                    "Solo con la evaluación y la planificación anual",
+                    "Con estilo de enseñanza, técnica didáctica, recursos pedagógicos y estrategias de intervención docente",
+                    "Únicamente con los objetivos curriculares del deporte federado",
+                    "Solo con los materiales y el espacio físico disponible en la institución",
+                    "Con los resultados de las competencias escolares y los récords personales"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Por qué resulta especialmente relevante la elección del método en la enseñanza del atletismo?",
+                options: [
+                    "Porque determina qué material deportivo se compra",
+                    "Porque condiciona la manera en que los estudiantes se aproximan al aprendizaje de gestos técnicos y habilidades motrices",
+                    "Porque define los récords que deben alcanzar los estudiantes",
+                    "Porque establece el número de sesiones necesarias para aprender cada disciplina",
+                    "Porque determina el sistema de calificación que usará el docente"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué afirma el material sobre el equilibrio entre técnica y capacidades motrices en la enseñanza del atletismo?",
+                options: [
+                    "La técnica debe ocupar la totalidad del proceso de enseñanza",
+                    "La enseñanza debe buscar un equilibrio entre el aprendizaje técnico y el desarrollo global de las capacidades motrices",
+                    "Las capacidades motrices son más importantes que la técnica en todos los casos",
+                    "La técnica solo debe introducirse en etapas avanzadas del proceso de aprendizaje",
+                    "El desarrollo de capacidades motrices es independiente del aprendizaje técnico"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el problema principal si la enseñanza del atletismo se centra únicamente en la técnica?",
+                options: [
+                    "Que los alumnos aprenden demasiado rápido",
+                    "Que la técnica ocupa la totalidad del proceso sin considerar el contexto educativo ni cuándo introducirla",
+                    "Que no se pueden organizar competencias escolares",
+                    "Que el docente no puede evaluar los aprendizajes de manera objetiva",
+                    "Que los alumnos no desarrollan sus capacidades físicas generales"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ejemplo da el material sobre la problemática de enseñar solo la técnica en carreras?",
+                options: [
+                    "Que los alumnos no pueden participar en torneos escolares",
+                    "Que no resulta suficiente centrarse solo en los aspectos técnicos sin considerar cuándo introducirlos dentro del proceso de aprendizaje",
+                    "Que los alumnos no logran mejorar sus marcas personales",
+                    "Que los estudiantes pierden el interés por la competencia formal",
+                    "Que el docente no puede organizar las sesiones de manera eficiente"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué enfoques alternativos han surgido en las últimas décadas para la enseñanza del atletismo?",
+                options: [
+                    "Enfoques más humanistas que priorizan el juego, la exploración motriz y la multilateralidad en el aprendizaje",
+                    "Enfoques que priorizan el cronómetro y la marca personal desde edades tempranas",
+                    "Enfoques que eliminan completamente la técnica del proceso de enseñanza",
+                    "Enfoques que reproducen el modelo del atletismo federado en el contexto escolar",
+                    "Enfoques que priorizan la selección de talentos por encima de la participación"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la diferencia principal entre el modelo técnico y el modelo ludotécnico?",
+                options: [
+                    "El modelo técnico usa más materiales que el ludotécnico",
+                    "El técnico se basa en repetición del gesto deportivo; el ludotécnico integra el aprendizaje técnico dentro de situaciones lúdicas y juegos modificados",
+                    "El modelo ludotécnico es exclusivo del atletismo de alto rendimiento",
+                    "El modelo técnico es más reciente que el ludotécnico",
+                    "El modelo ludotécnico no incluye ningún componente técnico en su estructura"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué método de enseñanza otorga mayor autonomía al estudiante en la organización del trabajo?",
+                options: [
+                    "Mando directo",
+                    "Descubrimiento guiado",
+                    "Asignación de tareas",
+                    "Demostración y repetición",
+                    "Instrucción directa por pares"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es la secuencia correcta de las etapas metodológicas en la enseñanza del atletismo?",
+                options: [
+                    "Asimilación técnica → Familiarización → Aplicación",
+                    "Familiarización → Asimilación técnica → Aplicación",
+                    "Aplicación → Familiarización → Asimilación técnica",
+                    "Aplicación → Asimilación técnica → Familiarización",
+                    "Asimilación técnica → Aplicación → Familiarización"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué tipo de ejercicios se utilizan en la etapa de familiarización en lanzamientos?",
+                options: [
+                    "Lanzamientos con balón medicinal y trabajo de empuje del tronco",
+                    "Lanzamiento de pelotas livianas, a diferentes distancias y juegos de puntería",
+                    "Lanzamientos desde posición fija con trabajo de coordinación brazo-tronco",
+                    "Lanzamientos cronometrados con implementos reglamentarios",
+                    "Circuitos de fuerza específica orientados al gesto de lanzamiento"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de las siguientes afirmaciones resume mejor la diferencia entre el atletismo escolar y el atletismo de competencia en relación a sus objetivos?",
+                options: [
+                    "El atletismo escolar busca medallas y marcas; el competitivo busca la participación de todos",
+                    "El atletismo escolar busca el aprendizaje motor y la formación integral; el competitivo busca la optimización del rendimiento y la mejora de marcas",
+                    "Ambos tienen los mismos objetivos pero utilizan diferentes materiales",
+                    "El atletismo escolar es solo una versión simplificada del atletismo de competencia",
+                    "El atletismo competitivo incluye objetivos educativos, mientras el escolar solo busca la recreación"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledQuizData = [];
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function prepareQuizData() {
+            shuffledQuizData = shuffle(quizData).map(q => {
+                const optionsWithIndex = q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+                const shuffledOptions = shuffle(optionsWithIndex);
+                const newCorrectIndex = shuffledOptions.findIndex(opt => opt.originalIndex === q.correct);
+                return {
+                    question: q.question,
+                    options: shuffledOptions.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" />
+                    <span class="option-text">${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+            answered = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Verificar Respuesta';
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (!answered) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (!selected) {
+                    alert('Por favor selecciona una respuesta');
+                    return;
+                }
+                const selectedIndex = parseInt(selected.value);
+                const isCorrect = selectedIndex === shuffledQuizData[currentQuestion].correct;
+                const resultDiv = document.getElementById('result');
+                if (isCorrect) {
+                    resultDiv.className = 'result correct';
+                    resultDiv.textContent = '✓ ¡Correcto!';
+                    score++;
+                } else {
+                    resultDiv.className = 'result incorrect';
+                    resultDiv.textContent = '✗ Incorrecto. La respuesta correcta es: ' + shuffledQuizData[currentQuestion].options[shuffledQuizData[currentQuestion].correct];
+                }
+                resultDiv.style.display = 'block';
+                document.getElementById('submit-btn').textContent = 'Siguiente';
+                answered = true;
+            } else {
+                currentQuestion++;
+                if (currentQuestion < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        });
+
+        function showFinalScore() {
+            document.getElementById('quiz-form').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 2em; color: #e07b00; margin-bottom: 20px;">¡Quiz Completado!</h2>
+                    <div style="font-size: 3em; color: #f7971e; margin-bottom: 20px;">${score}/${shuffledQuizData.length}</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        ${score === shuffledQuizData.length ? '¡Puntuación perfecta!' : score >= 45 ? '¡Excelente!' : score >= 35 ? '¡Muy bien!' : score >= 25 ? 'Buen trabajo' : 'Intenta nuevamente'}
+                    </p>
+                    <a href="index.html" style="background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        prepareQuizData();
+        loadQuestion();
+    </script>
+</body>
+</html>

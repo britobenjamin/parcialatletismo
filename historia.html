@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia - Atletismo Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f093fb;
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            color: #f5576c;
+            font-size: 2em;
+        }
+        
+        .progress {
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-label:hover {
+            background: #f5f5f5;
+            border-color: #f093fb;
+        }
+        
+        .option-label input {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .option-label input:checked + .option-text {
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+        
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5576c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Historia</h1>
+            <div class="progress">Pregunta <span id="current-question">1</span>/50</div>
+        </div>
+        
+        <form id="quiz-form">
+            <div class="question">
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            
+            <div class="result" id="result"></div>
+            
+            <div class="button-group">
+                <a href="index.html" class="btn-back" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">← Volver</a>
+                <button type="button" class="btn-submit" id="submit-btn">Verificar Respuesta</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "¿De qué término griego deriva la palabra 'atletismo'?",
+                options: ["Athlón, que significa victoria", "Athlos (ΑΘΛΟΣ), que significa combate o lucha", "Athlon, que significa destreza física", "Athlesis, que significa competencia", "Athema, que significa desafío"],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son las cuatro acciones motrices fundamentales del atletismo?",
+                options: ["Marcha, carrera, saltos y lanzamientos", "Velocidad, resistencia, fuerza y coordinación", "Carrera, natación, saltos y lanzamientos", "Saltos, lanzamientos, nado y gimnasia", "Marcha, carrera, natación y lucha"],
+                correct: 0
+            },
+            {
+                question: "¿Qué capacidad física predominó en los orígenes del atletismo debido a las necesidades de supervivencia?",
+                options: ["La velocidad", "La fuerza", "La resistencia", "La flexibilidad", "El equilibrio"],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se define la marcha atlética en comparación con la marcha natural?",
+                options: ["Es idéntica a la marcha natural pero más rápida", "Es una forma de traslación artificial desarrollada técnicamente para mayor rendimiento deportivo", "Es una forma de carrera lenta con contacto permanente con el suelo", "Es una técnica de levantamiento de pesas", "Es una disciplina de competencia en bicicleta"],
+                correct: 1
+            },
+            {
+                question: "¿Qué debía hacer cada varón de los Massaros para poder casarse?",
+                options: ["Recorrer 100 kilómetros a pie sin detenerse", "Demostrar su capacidad física atrapando una gacela sana a la carrera", "Lanzar una jabalina más de 50 metros", "Ganar una carrera contra el campeón del pueblo", "Completar una prueba de natación en el río"],
+                correct: 1
+            },
+            {
+                question: "¿Cuántos kilómetros corrió el griego Filípides desde Atenas hasta Esparta para pedir ayuda ante el desembarco persa?",
+                options: ["Más de 200 kilómetros", "42 kilómetros", "100 kilómetros", "150 kilómetros", "75 kilómetros"],
+                correct: 0
+            },
+            {
+                question: "¿En qué civilización antigua alcanzó el atletismo su más alto grado de desarrollo?",
+                options: ["El Imperio Romano", "El Antiguo Egipto", "La Antigua Grecia", "El Imperio Persa", "La civilización Minoica"],
+                correct: 2
+            },
+            {
+                question: "¿En qué año se celebraron los primeros Juegos Olímpicos de los que existe registro histórico?",
+                options: ["393 a.C.", "776 a.C.", "520 a.C.", "650 a.C.", "800 a.C."],
+                correct: 1
+            },
+            {
+                question: "¿Cuál era la única prueba del programa olímpico en las primeras ediciones de los Juegos Olímpicos antiguos?",
+                options: ["El dólico", "El pentatlón", "La carrera del estadio (Stadio)", "La carrera armada", "El salto en largo"],
+                correct: 2
+            },
+            {
+                question: "¿Cuánto medía aproximadamente la distancia del Stadio en Olimpia?",
+                options: ["400 metros", "192 metros", "100 metros", "250 metros", "300 metros"],
+                correct: 1
+            },
+            {
+                question: "¿Qué era el Diaulo?",
+                options: ["Una carrera de larga distancia de 24 estadios", "Una carrera doble en la que los atletas recorrían dos veces la longitud del estadio", "Una carrera armada con equipamiento militar", "Una competencia de lanzamiento de disco", "Una prueba de salto en altura"],
+                correct: 1
+            },
+            {
+                question: "¿En qué año fue incorporada la carrera armada al programa olímpico griego?",
+                options: ["776 a.C.", "724 a.C.", "520 a.C.", "480 a.C.", "600 a.C."],
+                correct: 2
+            },
+            {
+                question: "¿Qué significa el término 'pentatlón'?",
+                options: ["Cinco combates", "Cinco victorias", "Cinco deportes", "Cinco atletas", "Cinco medallas"],
+                correct: 0
+            },
+            {
+                question: "¿Cuáles eran las cinco disciplinas del pentatlón griego?",
+                options: ["Carrera, salto en largo, disco, jabalina y lucha", "Carrera, salto en alto, disco, martillo y lucha", "Carrera, natación, disco, jabalina y boxeo", "Carrera, salto triple, disco, jabalina y lucha", "Carrera, salto en largo, disco, martillo y boxeo"],
+                correct: 0
+            },
+            {
+                question: "¿Qué implemento usaban los atletas griegos para mejorar el impulso en el salto en largo?",
+                options: ["Una cuerda atada a la pista", "Unas pesas llamadas alteras", "Una tabla de impulso elevada", "Unos zapatos especiales con clavos", "Una tabla de madera bajo los pies"],
+                correct: 1
+            },
+            {
+                question: "¿Qué fue el hisplex en los Juegos Olímpicos antiguos?",
+                options: ["El juez encargado de aplicar castigos", "Una barrera colocada delante de los corredores para evitar falsas partidas", "El nombre de la línea de llegada", "Un tipo de lanzamiento de disco", "El uniforme de los atletas"],
+                correct: 1
+            },
+            {
+                question: "¿Quién prohibió los Juegos Olímpicos en el año 393 d.C.?",
+                options: ["El emperador Constantino I", "El emperador romano Teodosio I", "El Papa Celestino I", "El emperador Arcadio", "El general Flavio"],
+                correct: 1
+            },
+            {
+                question: "¿Cuánto tiempo se celebraron los Juegos Olímpicos de la antigüedad antes de ser prohibidos?",
+                options: ["Más de mil años", "Aproximadamente 500 años", "Exactamente 776 años", "Aproximadamente 800 años", "Más de 1200 años"],
+                correct: 0
+            },
+            {
+                question: "¿En qué país europeo existen las tradiciones atléticas más antiguas documentadas tras la caída de los Juegos Olímpicos?",
+                options: ["Escocia", "Inglaterra", "Irlanda", "Francia", "Alemania"],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se llamaban los juegos atléticos antiguos de Irlanda registrados en un manuscrito del siglo XII?",
+                options: ["Highland Games", "Tailtin Games o Juegos de Tailti", "Celtic Games", "Irish Athletic Games", "Cambrian Games"],
+                correct: 1
+            },
+            {
+                question: "¿En qué consistía el Roth Cleas practicado en Irlanda?",
+                options: ["Lanzar un tronco de árbol haciéndolo girar en el aire", "Lanzar el eje de una rueda de carro lo más lejos posible", "Empujar una piedra pesada desde el hombro", "Saltar sobre obstáculos en el terreno", "Correr llevando una antorcha encendida"],
+                correct: 1
+            },
+            {
+                question: "¿Cómo se llaman las competiciones atléticas tradicionales de Escocia que comenzaron en el siglo XIV?",
+                options: ["Scottish Athletic Games", "Celtic Games", "Highland Games", "Caledonian Games", "Border Games"],
+                correct: 2
+            },
+            {
+                question: "¿Qué es el Caber en las competiciones escocesas?",
+                options: ["Una piedra pesada que se impulsa desde el hombro", "Un tronco de árbol de aproximadamente 4 metros que se lanza haciéndolo girar", "Una bola de hierro unida a un mango de madera", "Un implemento de madera usado para saltar", "Una cuerda utilizada en competencias de tira y afloja"],
+                correct: 1
+            },
+            {
+                question: "¿En qué institución Thomas Arnold promovió la reforma educativa que incorporó el deporte?",
+                options: ["Oxford University", "La escuela de Rugby en 1828", "Cambridge University", "La escuela de Eton", "La escuela de Harrow"],
+                correct: 1
+            },
+            {
+                question: "¿Quién impulsó la restauración de los Juegos Olímpicos a fines del siglo XIX?",
+                options: ["Thomas Arnold", "José Benjamín Zubiaur", "Pierre de Coubertin", "Baron Friedrich von Steuben", "William Penny Brookes"],
+                correct: 2
+            },
+            {
+                question: "¿En qué año y lugar pronunció Coubertin su famosa frase sobre internacionalizar el deporte?",
+                options: ["En 1896, en Atenas", "El 25 de noviembre de 1892, al finalizar una conferencia", "En 1894, en la Sorbona de París", "En 1890, en Londres", "En 1889, en París durante la Exposición Universal"],
+                correct: 1
+            },
+            {
+                question: "¿En qué año y dónde se creó el Comité Olímpico Internacional (COI)?",
+                options: ["En 1892, en Londres", "En 1896, en Atenas", "En 1894, durante un congreso en la Sorbona de París", "En 1900, en París", "En 1895, en Amsterdam"],
+                correct: 2
+            },
+            {
+                question: "¿Quién representó a Argentina en la fundación del COI?",
+                options: ["Juan Carlos Zabala", "José Benjamín Zubiaur", "Luis Ángel Brunetto", "Enrique Ricardo Thompson", "Claudio Peralta"],
+                correct: 1
+            },
+            {
+                question: "¿Cuándo y dónde se celebraron los primeros Juegos Olímpicos de la era moderna?",
+                options: ["En 1896, en Atenas", "En 1900, en París", "En 1892, en Londres", "En 1904, en San Luis", "En 1898, en Berlín"],
+                correct: 0
+            },
+            {
+                question: "¿Cuántos atletas y países participaron en los primeros Juegos Olímpicos modernos de Atenas 1896?",
+                options: ["Más de 300 atletas de 13 países", "150 atletas de 8 países", "500 atletas de 20 países", "200 atletas de 10 países", "250 atletas de 15 países"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál fue el lema olímpico establecido por Coubertin?",
+                options: ["Fortius, Celeritas, Altius", "Citius, Altius, Fortius (más rápido, más alto, más fuerte)", "Mens sana in corpore sano", "Victoria, Gloria, Honra", "Disciplina, Fuerza, Honor"],
+                correct: 1
+            },
+            {
+                question: "¿Quién ganó la maratón en los primeros Juegos Olímpicos modernos de 1896?",
+                options: ["James Connolly", "Filípides", "Spiridon Louis", "Thomas Burke", "Edwin Flack"],
+                correct: 2
+            },
+            {
+                question: "¿Quién se convirtió en el primer campeón olímpico moderno y en qué prueba?",
+                options: ["Spiridon Louis, en la maratón", "James Connolly, en el salto triple", "Luis Brunetto, en el salto triple", "Thomas Burke, en los 100 metros", "Edwin Flack, en los 800 metros"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es uno de los primeros antecedentes del atletismo en Argentina y en qué año ocurrió?",
+                options: ["La maratón de 1903", "Las demostraciones del médico británico Andrew Dick en Buenos Aires en 1807", "El torneo del Saladillo Athletic Club en 1866", "La carrera de 1895 en Rosario", "El concurso de 1870 en Buenos Aires"],
+                correct: 1
+            },
+            {
+                question: "¿Dónde se realizó el torneo considerado el registro más antiguo de competencia atlética organizada en Argentina?",
+                options: ["En Buenos Aires, organizado por el Buenos Aires Cricket Club", "En una estancia a tres leguas de Rosario, por el Saladillo Athletic Club, el 1 de enero de 1866", "En Tucumán, organizado por el Club Atlético Tucumán", "En La Plata, organizado por el Club de Atletismo", "En Mendoza, organizado por clubes locales"],
+                correct: 1
+            },
+            {
+                question: "¿Cuándo se realizó el primer concurso público de atletismo en Buenos Aires?",
+                options: ["El 30 de mayo de 1867 en los terrenos de Palermo", "El 1 de enero de 1866 en Rosario", "El 4 de octubre de 1903 en el Jardín Florida", "El 15 de marzo de 1868 en San Isidro", "El 20 de abril de 1870 en Belgrano"],
+                correct: 0
+            },
+            {
+                question: "¿Cuándo se disputó el primer maratón en Argentina y quién ganó?",
+                options: ["El 4 de octubre de 1903; ganó Claudio Peralta con 3h 2min 10seg", "El 30 de mayo de 1867; ganó Tomás Hogg", "El 13 de febrero de 1911; ganó un atleta del Buenos Aires Cricket Club", "El 15 de marzo de 1905; ganó Juan García", "El 10 de julio de 1900; ganó Luis Martínez"],
+                correct: 0
+            },
+            {
+                question: "¿En qué año fue fundada la Federación Pedestre Argentina?",
+                options: ["En 1919", "En 1907", "El 13 de febrero de 1911", "En 1915", "En 1920"],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se llama actualmente el organismo que regula el atletismo en Argentina?",
+                options: ["Federación Atlética Argentina", "Federación Pedestre Argentina", "Confederación Argentina de Atletismo (CADA)", "Asociación Argentina de Atletismo", "Comité Argentino de Atletismo"],
+                correct: 2
+            },
+            {
+                question: "¿Dónde y cuándo se realizó el primer torneo femenino de atletismo en Argentina?",
+                options: ["En Buenos Aires el 30 de mayo de 1867", "En San Miguel de Tucumán el 10 de septiembre de 1922, organizado por el Club Deportivo Sarmiento", "En Rosario el 1 de enero de 1866", "En La Plata el 15 de marzo de 1920", "En Córdoba el 20 de octubre de 1925"],
+                correct: 1
+            },
+            {
+                question: "¿Qué tres pruebas se disputaron en el primer torneo femenino de atletismo de Tucumán?",
+                options: ["Carrera de 100m, salto en largo y lanzamiento de disco", "Carrera de 50 metros, salto en largo y salto en alto", "Carrera de 50m, salto triple y lanzamiento de jabalina", "Carrera de 100m, salto en alto y salto triple", "Carrera de 75m, salto en largo y lanzamiento de disco"],
+                correct: 1
+            },
+            {
+                question: "¿Quién ganó las tres pruebas del primer torneo femenino de atletismo tucumano?",
+                options: ["Carlota Romero", "Gladys Ferreyra", "Blanca Molmenti", "María González", "Rosa Martínez"],
+                correct: 2
+            },
+            {
+                question: "¿Cuándo fue fundada la Confederación Sudamericana de Atletismo (CONSUDATLE)?",
+                options: ["El 13 de febrero de 1911 en Rosario", "El 24 de mayo de 1918 en Buenos Aires", "En 1924 durante los Juegos Olímpicos de París", "El 10 de septiembre de 1922 en Tucumán", "El 15 de agosto de 1920 en Montevideo"],
+                correct: 1
+            },
+            {
+                question: "¿En qué Juegos Olímpicos participó Argentina por primera vez en atletismo?",
+                options: ["En los Juegos Olímpicos de Londres 1908", "En los Juegos Olímpicos de París 1924", "En los Juegos Olímpicos de Atenas 1896", "En los Juegos Olímpicos de San Luis 1904", "En los Juegos Olímpicos de Estocolmo 1912"],
+                correct: 1
+            },
+            {
+                question: "¿Quién fue el primer abanderado de una delegación olímpica argentina?",
+                options: ["Luis Ángel Brunetto", "Enrique Ricardo Thompson", "Juan Carlos Zabala", "Claudio Peralta", "Tomás Hogg"],
+                correct: 1
+            },
+            {
+                question: "¿Quién obtuvo la primera medalla olímpica del atletismo argentino y en qué disciplina?",
+                options: ["Noemí Simonetto, en salto en largo, en Londres 1948", "Juan Carlos Zabala, en maratón, en Los Ángeles 1932", "Luis Ángel Brunetto, medalla de plata en salto triple, en París 1924", "Claudio Peralta, en maratón, en París 1924", "Enrique Thompson, en carrera de 400m, en París 1924"],
+                correct: 2
+            },
+            {
+                question: "¿Quién fue el primer campeón olímpico del atletismo argentino y cuándo?",
+                options: ["Luis Brunetto en París 1924", "Juan Carlos Zabala, ganando la maratón en Los Ángeles 1932", "Noemí Simonetto en Londres 1948", "Claudio Peralta en París 1924", "Enrique Thompson en Los Ángeles 1932"],
+                correct: 1
+            },
+            {
+                question: "¿Con qué tiempo ganó Juan Carlos Zabala la maratón olímpica de 1932?",
+                options: ["2 horas, 15 minutos y 10 segundos", "3 horas, 2 minutos y 10 segundos", "2 horas, 31 minutos y 36 segundos", "2 horas, 25 minutos y 20 segundos", "3 horas, 10 minutos y 45 segundos"],
+                correct: 2
+            },
+            {
+                question: "¿Qué club tiene el mérito de haber introducido formalmente el atletismo en Tucumán?",
+                options: ["Club Olimpia", "Club Deportivo Sarmiento", "Club Atlético Tucumán", "Club Sportivo del Norte", "Club Provincial de Atletismo"],
+                correct: 2
+            },
+            {
+                question: "¿Cuándo fue fundada la Federación Tucumana de Atletismo y quién fue su primer presidente?",
+                options: ["El 20 de marzo de 1942; primer presidente: prof. Mario Santamarina", "El 10 de septiembre de 1922; primer presidente: Octaviano Vera", "El 13 de febrero de 1911; primer presidente: Tomás Hogg", "El 15 de agosto de 1935; primer presidente: Juan García", "El 1 de mayo de 1938; primer presidente: Carlos López"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledQuizData = [];
+
+        // Función para barajar array (Fisher-Yates)
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Función para preparar preguntas con respuestas barajadas
+        function prepareQuizData() {
+            shuffledQuizData = shuffle(quizData).map(q => {
+                const optionsWithIndex = q.options.map((opt, idx) => ({
+                    text: opt,
+                    originalIndex: idx
+                }));
+                const shuffledOptions = shuffle(optionsWithIndex);
+                const newCorrectIndex = shuffledOptions.findIndex(
+                    opt => opt.originalIndex === q.correct
+                );
+                return {
+                    question: q.question,
+                    options: shuffledOptions.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" />
+                    <span class="option-text">${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+            
+            answered = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Verificar Respuesta';
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (!answered) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (!selected) {
+                    alert('Por favor selecciona una respuesta');
+                    return;
+                }
+                
+                const selectedIndex = parseInt(selected.value);
+                const isCorrect = selectedIndex === shuffledQuizData[currentQuestion].correct;
+                
+                const resultDiv = document.getElementById('result');
+                if (isCorrect) {
+                    resultDiv.className = 'result correct';
+                    resultDiv.textContent = '✓ ¡Correcto!';
+                    score++;
+                } else {
+                    resultDiv.className = 'result incorrect';
+                    resultDiv.textContent = '✗ Incorrecto. La respuesta correcta es: ' + shuffledQuizData[currentQuestion].options[shuffledQuizData[currentQuestion].correct];
+                }
+                resultDiv.style.display = 'block';
+                document.getElementById('submit-btn').textContent = 'Siguiente';
+                answered = true;
+            } else {
+                currentQuestion++;
+                if (currentQuestion < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        });
+
+        function showFinalScore() {
+            document.getElementById('quiz-form').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 2em; color: #f5576c; margin-bottom: 20px;">¡Quiz Completado!</h2>
+                    <div style="font-size: 3em; color: #f093fb; margin-bottom: 20px;">${score}/${shuffledQuizData.length}</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        ${score === shuffledQuizData.length ? '¡Puntuación perfecta!' : score >= 30 ? '¡Excelente!' : score >= 25 ? '¡Buen trabajo!' : score >= 15 ? 'Resultado aceptable' : 'Intenta nuevamente'}
+                    </p>
+                    <a href="index.html" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        prepareQuizData();
+        loadQuestion();
+    </script>
+</body>
+</html>

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Carrera - Atletismo Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #43e97b;
+            padding-bottom: 15px;
+        }
+        h1 {
+            color: #15c39a;
+            font-size: 2em;
+        }
+        .progress {
+            color: #666;
+            font-size: 0.95em;
+        }
+        .question {
+            margin-bottom: 30px;
+        }
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-label:hover {
+            background: #f0fffb;
+            border-color: #43e97b;
+        }
+        .option-label input {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+        .option-label input:checked + .option-text {
+            color: #15c39a;
+            font-weight: bold;
+        }
+        .option-text {
+            flex: 1;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 249, 215, 0.4);
+        }
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5576c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏁 La Carrera</h1>
+            <div class="progress">Pregunta <span id="current-question">1</span>/50</div>
+        </div>
+        <form id="quiz-form">
+            <div class="question">
+                <div class="question-text" id="question-text">Aún no recibí las preguntas. Envíamelas y las agrego aquí.</div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <div class="result" id="result"></div>
+            <div class="button-group">
+                <a href="index.html" class="btn-back" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">← Volver</a>
+                <button type="button" class="btn-submit" id="submit-btn">Verificar Respuesta</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const quizData = [
+            {
+                question: "¿Cómo se define la carrera desde una perspectiva biomecánica?",
+                options: [
+                    "Un movimiento cíclico con fases de apoyo y suspensión, diferenciándose de la marcha por la pérdida momentánea de contacto con el suelo",
+                    "Un movimiento lineal continuo donde siempre hay contacto con el suelo",
+                    "Un gesto natural idéntico en todos los seres humanos que no requiere enseñanza",
+                    "Un patrón de movimiento que usa siempre el talón primero",
+                    "Un movimiento de desplazamiento que evita cualquier fase de suspensión"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la fórmula biomecánica que expresa la velocidad de carrera?",
+                options: [
+                    "Velocidad = fuerza × tiempo de contacto",
+                    "Velocidad = amplitud de zancada × frecuencia de zancada",
+                    "Velocidad = frecuencia de zancada ÷ amplitud de zancada",
+                    "Velocidad = altura del atleta × frecuencia de zancada",
+                    "Velocidad = potencia muscular × ritmo respiratorio"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué metabolismo predomina en las carreras de velocidad (100, 200 y 400 metros)?",
+                options: [
+                    "Aeróbico",
+                    "Mixto en partes iguales",
+                    "Anaeróbico",
+                    "Creatina-fosfato con predominio aeróbico",
+                    "Metabolismo oxidativo puro"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué son las carreras de gran fondo?",
+                options: [
+                    "Las carreras de 5000 y 10.000 metros",
+                    "El maratón y ultradistancia, con predominio de eficiencia energética y gestión del ritmo",
+                    "Las carreras de 800 y 1500 metros con componente táctico",
+                    "Las pruebas de velocidad con relevos largos",
+                    "Las carreras de montaña con desnivel extremo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué afirma Rius Sant (2005) sobre la carrera?",
+                options: [
+                    "Que es un gesto puramente natural que no requiere enseñanza sistemática",
+                    "Que no debe entenderse únicamente como un gesto natural, sino como una construcción técnica compleja que requiere procesos sistemáticos de enseñanza",
+                    "Que la amplitud de zancada es siempre más importante que la frecuencia",
+                    "Que la carrera es solo una cuestión de resistencia física",
+                    "Que cualquier atleta alcanza automáticamente la técnica correcta con la práctica"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué tipo de carreras predomina la técnica pendular?",
+                options: [
+                    "En carreras de velocidad (100 y 200 metros)",
+                    "En carreras de fondo y gran fondo, donde el objetivo es optimizar la economía del movimiento",
+                    "En pruebas de relevos de 4x100 metros",
+                    "En carreras de obstáculos con saltos frecuentes",
+                    "En carreras de velocidad con muchos giros"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la clave biomecánica de la técnica pendular?",
+                options: [
+                    "Predominio de la velocidad y la potencia",
+                    "Alta frecuencia de zancada y contacto breve con el suelo",
+                    "Predominio de la economía energética",
+                    "Uso exclusivo de la parte posterior del pie",
+                    "Aumento constante de la amplitud de zancada"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuáles son las características principales de la técnica circular?",
+                options: [
+                    "Menor elevación de rodilla, mayor tiempo de contacto y movimiento relajado",
+                    "Alta frecuencia de zancada, mayor elevación de rodilla, contacto breve y acción activa del pie en el metatarso",
+                    "Amplitud moderada, baja frecuencia y apoyo en la planta del pie",
+                    "Movimientos laterales marcados y baja velocidad",
+                    "Uso de zancadas muy largas y postura erguida"
+                ],
+                correct: 1
+            },
+            {
+                question: "En la técnica circular, ¿qué representa la variante posterior?",
+                options: [
+                    "La forma más eficiente propia de atletas avanzados con mayor proyección del muslo",
+                    "Una variante propia de etapas iniciales con menor eficiencia",
+                    "La técnica usada exclusivamente en carreras de fondo",
+                    "Un movimiento que se adopta solo en el entrenamiento",
+                    "Un estilo de carrera en superficies blandas"
+                ],
+                correct: 1
+            },
+            {
+                question: "Según el cuadro comparativo de técnicas, ¿en qué se diferencia el apoyo del pie entre la técnica pendular y la circular?",
+                options: [
+                    "Técnica pendular: metatarso; técnica circular: planta",
+                    "Ambas usan el metatarso en todo momento",
+                    "Técnica pendular: planta del pie; técnica circular: metatarso",
+                    "Técnica pendular: talón; técnica circular: punta del pie",
+                    "Técnica pendular: mediopié; técnica circular: talón"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿En cuántas grandes fases se organiza la zancada?",
+                options: [
+                    "Tres: apoyo, suspensión y recobro",
+                    "Dos: apoyo y suspensión",
+                    "Cuatro: contacto, impulso, suspensión y caída",
+                    "Cinco: despegue, vuelo, aterrizaje, apoyo y recobro",
+                    "Una sola fase continua"
+                ],
+                correct: 1
+            },
+            {
+                question: "Según el modelo de Berenguer, ¿qué es la 'acción en tándem'?",
+                options: [
+                    "La coordinación simultánea y complementaria de ambas piernas durante el ciclo de la carrera",
+                    "Una técnica exclusiva de las carreras de relevos",
+                    "El movimiento sincronizado de brazos y piernas en la fase de aceleración",
+                    "La acción de empujar con el pie trasero en cada zancada",
+                    "La coordinación entre pie y cadera durante la recepción"
+                ],
+                correct: 0
+            },
+            {
+                question: "En el modelo de Berenguer, ¿cuál es la fase más importante desde el punto de vista mecánico?",
+                options: [
+                    "La recepción",
+                    "El adelantamiento del centro de gravedad",
+                    "La impulsión, que mediante la triple extensión de tobillo, rodilla y cadera genera la aceleración del cuerpo",
+                    "El balanceo del brazo",
+                    "La extensión de la espalda baja"
+                ],
+                correct: 2
+            },
+            {
+                question: "En las carreras de velocidad, ¿cómo debe ser el contacto del pie con el suelo?",
+                options: [
+                    "Sobre el talón, prolongado y orientado hacia adelante",
+                    "Activo, breve, sobre el metatarso y orientado a minimizar la desaceleración (acción de zarpazo)",
+                    "Sobre la planta, lento y estabilizador",
+                    "Con el antepié hacia fuera para mayor estabilidad",
+                    "Con apoyo completo del pie al tocar el suelo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué determina el ritmo de carrera?",
+                options: [
+                    "Únicamente la velocidad máxima alcanzada por el atleta",
+                    "La distribución temporal del esfuerzo a lo largo de una prueba, vinculada a variables fisiológicas, perceptivas y tácticas",
+                    "Solo la amplitud de la zancada en relación con la altura del atleta",
+                    "La longitud de la pista y las condiciones climáticas",
+                    "El tipo de calzado utilizado"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué rango de metros se alcanza la velocidad máxima en la carrera de 100 metros?",
+                options: [
+                    "Entre los 10 y 20 metros",
+                    "Entre los 70 y 90 metros",
+                    "Aproximadamente entre los 40 y 60 metros",
+                    "Entre los 20 y 30 metros",
+                    "Entre los 80 y 100 metros"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Por qué la carrera de 100 metros NO es considerada una prueba de velocidad pura?",
+                options: [
+                    "Porque el atleta no parte desde una posición estática",
+                    "Porque el atleta no mantiene velocidad constante: aumenta en la aceleración, alcanza el máximo y luego desacelera por fatiga",
+                    "Porque combina partes en curva y en recta",
+                    "Porque la distancia es demasiado corta para alcanzar la máxima velocidad",
+                    "Porque la salida es el factor más importante"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ocurre en la fase de mantenimiento y desaceleración de los 100 metros?",
+                options: [
+                    "El atleta aumenta la frecuencia de zancada para compensar la fatiga",
+                    "La fatiga neuromuscular afecta la capacidad de aplicar fuerza y altera la coordinación, generando desaceleración progresiva",
+                    "El atleta recupera velocidad gracias a la inercia acumulada",
+                    "El atleta mantiene exactamente la velocidad alcanzada",
+                    "El atleta reduce el movimiento de brazos para ahorrar energía"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué factores determinan el rendimiento en los 100 metros?",
+                options: [
+                    "Solo la capacidad de reacción y la fuerza explosiva",
+                    "Capacidad de reacción, fuerza explosiva, potencia, técnica de carrera y coordinación",
+                    "Únicamente la técnica de carrera y la coordinación intersegmentaria",
+                    "Solo la motivación y la condición mental",
+                    "La longitud de zancada solamente"
+                ],
+                correct: 1
+            },
+            {
+                question: "En la fase de llegada de los 100 metros, ¿qué recurso técnico se utiliza para ganar ventaja?",
+                options: [
+                    "Reducir la frecuencia de zancada para un apoyo más firme",
+                    "La inclinación del tronco hacia adelante en el momento del cruce de la línea de meta",
+                    "Elevar los brazos por encima de la cabeza al cruzar la meta",
+                    "Aumentar la elevación de rodilla en el último paso",
+                    "Tirar de los pies hacia atrás antes de cruzar"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cómo define Rius Sant (2005) la partida baja?",
+                options: [
+                    "Como un salto corto desde los tacos hacia adelante",
+                    "Como un proceso en el que el atleta organiza su cuerpo para transformar el reposo en movimiento eficaz, implicando posición inicial, producción de fuerza y dirección del desplazamiento",
+                    "Como una técnica exclusiva de velocistas de élite sin aplicación pedagógica",
+                    "Como una postura estática antes del disparo",
+                    "Como una técnica para acelerar la carrera de medio fondo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son los tres comandos que estructuran la partida baja desde el punto de vista reglamentario?",
+                options: [
+                    "Preparados, Adelante y Fuera",
+                    "A sus marcas, Listos y señal de salida",
+                    "Posición, Tensión y Disparo",
+                    "Al suelo, Listos y Salida",
+                    "A sus marcas, Listos y ¡Vamos!"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la finalidad técnica de la posición 'A sus marcas'?",
+                options: [
+                    "Generar la pre-activación neuromuscular máxima previa al disparo",
+                    "Establecer una base estable de apoyo que permita organizar el cuerpo para la acción posterior",
+                    "Proyectar el centro de gravedad hacia adelante para facilitar la salida",
+                    "Relajar completamente los músculos antes de iniciar",
+                    "Colocar los pies en posición de salto"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ocurre con la cadera en la posición 'Listos'?",
+                options: [
+                    "Se mantiene a la misma altura que en 'A sus marcas'",
+                    "Se baja para acercar el centro de gravedad al suelo",
+                    "Se eleva por encima de la línea de los hombros, desplazando el centro de gravedad hacia adelante",
+                    "Se gira hacia un lado para mayor equilibrio",
+                    "Se adelanta hasta casi tocar el suelo"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué característica biomecánica define la posición 'Listos' según Hegedus (2007)?",
+                options: [
+                    "Una relajación muscular total previa al disparo",
+                    "Una pre-activación neuromuscular que genera condiciones favorables para la acción muscular en términos de longitud y tensión",
+                    "El bloqueo de las articulaciones en posición fija",
+                    "Una inclinación excesiva hacia adelante",
+                    "Una respiración profunda y lenta"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué capacidad física caracteriza la fase de impulso (Fase 3) de la partida baja?",
+                options: [
+                    "Resistencia aeróbica",
+                    "Flexibilidad articular",
+                    "Fuerza explosiva: producir altos niveles de fuerza en tiempos muy reducidos",
+                    "Coordinación visual",
+                    "Resistencia mental"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el error más frecuente en la fase de impulso según Berenguer (2009)?",
+                options: [
+                    "Mantener demasiado tiempo el contacto con los tacos",
+                    "La incorporación prematura del tronco, que afecta negativamente la aceleración",
+                    "La falta de acción de brazos durante el despegue",
+                    "Elevar demasiado los hombros antes del disparo",
+                    "Separar demasiado las piernas en el punto de salida"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Por qué el ángulo de salida en la partida baja debe ser bajo?",
+                options: [
+                    "Para evitar que el atleta tropiece con los tacos al salir",
+                    "Para favorecer la proyección horizontal del cuerpo y una transición eficaz hacia la fase de aceleración",
+                    "Para reducir la frecuencia cardíaca inicial",
+                    "Para elevar la cadera más rápidamente",
+                    "Para disminuir el impacto en el primer paso"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuándo finaliza realmente la partida baja desde una perspectiva pedagógica?",
+                options: [
+                    "En el momento del disparo de salida",
+                    "Cuando el atleta despega los pies de los tacos",
+                    "No finaliza en el despegue de los tacos sino que se prolonga en la fase de aceleración, debiendo enseñarse integrada a la carrera completa",
+                    "Cuando se alcanza la máxima velocidad",
+                    "Después de los primeros 20 metros"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el tiempo de reacción mínimo establecido reglamentariamente? Si es inferior, se considera salida anticipada.",
+                options: [
+                    "0,5 segundos",
+                    "0,2 segundos",
+                    "0,1 segundos",
+                    "0,05 segundos",
+                    "0,3 segundos"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se define la carrera con vallas desde el punto de vista motor?",
+                options: [
+                    "Una prueba puramente cíclica de velocidad en línea recta",
+                    "Una prueba mixta de carácter cíclico y acíclico donde la carrera se ve interrumpida por obstáculos que requieren reorganización constante del movimiento",
+                    "Una prueba de saltos combinados con tramos de resistencia",
+                    "Un evento que solo evalúa la capacidad de salto",
+                    "Una modalidad donde el tiempo de vuelo es más importante que la velocidad"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el desafío técnico central en la carrera con vallas según Rius Sant (2005)?",
+                options: [
+                    "Alcanzar la mayor altura posible en cada salto",
+                    "Lograr que el pasaje de la valla no constituya un salto, sino una prolongación de la carrera, minimizando el tiempo en el aire y la pérdida de velocidad",
+                    "Mantener el ritmo constante sin importar la técnica de pasaje",
+                    "Correr en línea recta sin perder la postura",
+                    "Controlar la respiración en cada valla"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuántos obstáculos se disponen en las pruebas oficiales de 100m vallas, 110m vallas y 400m vallas?",
+                options: [
+                    "Ocho obstáculos",
+                    "Doce obstáculos",
+                    "Diez obstáculos",
+                    "Nueve obstáculos",
+                    "Once obstáculos"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es la altura de la valla para los 110 metros vallas masculino?",
+                options: [
+                    "91,4 cm",
+                    "84 cm",
+                    "1,067 m",
+                    "1,200 m",
+                    "98 cm"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Con qué fuerza mínima debe ejercerse sobre una valla para que caiga según el reglamento?",
+                options: [
+                    "Por lo menos 3,6 kg",
+                    "Por lo menos 10 kg",
+                    "Por lo menos 1,5 kg",
+                    "Por lo menos 5,0 kg",
+                    "Por lo menos 2,8 kg"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿En cuáles de estas situaciones el atleta es descalificado en la carrera con vallas?",
+                options: [
+                    "Al tocar accidentalmente la valla en la acción normal de carrera",
+                    "Al franquear la valla por debajo del plano horizontal, derribarla intencionalmente con las manos, invadir el carril de otro o interferir con otro atleta",
+                    "Al pasar la última valla a menor velocidad que las anteriores",
+                    "Al correr con los zapatos incorrectos",
+                    "Al saltar con una pierna diferente en cada valla"
+                ],
+                correct: 1
+            },
+            {
+                question: "En el pasaje de la valla, ¿qué función cumple la pierna de recobro?",
+                options: [
+                    "Genera el impulso horizontal principal para superar la valla",
+                    "Realiza un movimiento lateral con la rodilla flexionada y elevada, reincorporándose rápidamente al frente para minimizar la pérdida de velocidad",
+                    "Se mantiene extendida y baja para no golpear la valla",
+                    "Sirve para frenar el movimiento tras pasar la valla",
+                    "Ayuda a mantener el equilibrio corporal durante el salto"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es el principio técnico de la relación 2-1 en la carrera con vallas?",
+                options: [
+                    "El atleta da 2 pasos cortos y 1 paso largo entre cada valla",
+                    "El despegue se realiza a mayor distancia de la valla y la caída se produce más próxima a ella, optimizando la trayectoria y reduciendo el tiempo en el aire",
+                    "Dos vallas se pasan con la pierna derecha y una con la izquierda",
+                    "El atleta mantiene 2 apoyos antes y 1 después de la valla",
+                    "Se alternan 2 pasos de aproximación y 1 paso de salida"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el patrón predominante de pasos entre vallas en los 100 y 110 metros con vallas?",
+                options: [
+                    "Cinco pasos entre obstáculos",
+                    "Cuatro pasos entre obstáculos",
+                    "Tres pasos entre obstáculos, generando una estructura rítmica estable",
+                    "Seis pasos entre obstáculos para mayor control",
+                    "Dos pasos entre obstáculos en el tramo final"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se diferencia el ritmo entre vallas en los 400m vallas respecto a los 100/110m vallas?",
+                options: [
+                    "También se mantienen tres pasos fijos entre obstáculos",
+                    "El ritmo tiene carácter variable, adaptándose a las condiciones de fatiga y a la estrategia del atleta",
+                    "Se alternan dos y cuatro pasos entre obstáculos en partes iguales",
+                    "El atleta hace siempre cuatro pasos entre cada valla",
+                    "El ritmo depende solo del tamaño de la valla"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué Juegos Olímpicos se consolidaron definitivamente las pruebas de 4x100 y 4x400 metros?",
+                options: [
+                    "Londres 1908",
+                    "Estocolmo 1912",
+                    "Ámsterdam 1928",
+                    "París 1900",
+                    "Los Ángeles 1932"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son las dimensiones reglamentarias del testimonio en la carrera de relevos?",
+                options: [
+                    "15 a 20 cm de longitud, plástico sólido",
+                    "28 a 30 cm de longitud, generalmente metálico y hueco",
+                    "35 a 40 cm de longitud, de madera liviana",
+                    "25 a 28 cm de longitud, de caucho reforzado",
+                    "30 a 35 cm de longitud, de plástico flexible"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la longitud de la zona de transferencia en la prueba de 4x100 metros?",
+                options: [
+                    "20 metros",
+                    "50 metros",
+                    "30 metros",
+                    "10 metros",
+                    "40 metros"
+                ],
+                correct: 2
+            },
+            {
+                question: "En el 4x100m, ¿en qué mano debe llevar el testimonio cada relevista?",
+                options: [
+                    "Todos lo llevan en la mano derecha para facilitar el traspaso",
+                    "Primer relevista: mano derecha, segundo: izquierda, tercero: derecha, cuarto: izquierda",
+                    "Cada relevista elige libremente la mano según su comodidad",
+                    "El portador y receptor deben usar la misma mano",
+                    "La mano depende del tipo de zancada del atleta"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué método de pasaje el portador del testimonio grita para demarcar el momento del traspaso?",
+                options: [
+                    "Método de pasaje visual (4x400m)",
+                    "Técnica de choque o push pass",
+                    "Método de pasaje no visual (4x100m)",
+                    "Pasaje por debajo del brazo",
+                    "Pasaje lateral con la mirada fija"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cómo se describe la Técnica Descendente (estilo americano) de pasaje del testimonio?",
+                options: [
+                    "El receptor con brazo extendido hacia atrás, palma hacia arriba y dedos al exterior; el portador deposita el testimonio de arriba hacia abajo con golpe de muñeca",
+                    "El portador extiende el brazo hacia adelante en línea recta haciendo un empuje frontal",
+                    "El receptor lleva el brazo hacia atrás con la palma mirando hacia abajo y el portador introduce el testimonio de abajo hacia arriba",
+                    "El receptor toma el testimonio con ambas manos desde el costado",
+                    "El pasaje se realiza con el brazo flexionado hacia abajo"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál técnica de pasaje se considera la más cómoda pero menos segura?",
+                options: [
+                    "Técnica descendente (estilo americano)",
+                    "Técnica de choque (push pass)",
+                    "Técnica ascendente (estilo francés)",
+                    "Técnica lateral (estilo europeo)",
+                    "Técnica de recepción por encima del hombro"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Quién tiene la responsabilidad principal de un pasaje efectivo en la prueba de 4x400 metros?",
+                options: [
+                    "El atleta entrante que trae el testimonio",
+                    "El atleta saliente que recibe el testimonio",
+                    "Ambos tienen igual responsabilidad",
+                    "El entrenador desde la zona de cambio",
+                    "El último corredor del equipo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es un error frecuente en el aprendizaje de los relevos que puede llevar a que el testimonio se caiga?",
+                options: [
+                    "Correr demasiado rápido en la zona de transferencia",
+                    "Colocación inadecuada de la mano en la recepción",
+                    "Usar la técnica descendente en lugar de la ascendente",
+                    "No levantar suficiente la rodilla durante el paso",
+                    "Girar demasiado la cabeza al mirar al compañero"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿En qué Juegos Olímpicos debutó el 4x400 metros femenino?",
+                options: [
+                    "Ámsterdam 1928",
+                    "Roma 1960",
+                    "Múnich 1972",
+                    "Tokio 1964",
+                    "Montreal 1976"
+                ],
+                correct: 2
+            }
+        ];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledQuizData = [];
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function prepareQuizData() {
+            shuffledQuizData = shuffle(quizData).map(q => {
+                const optionsWithIndex = q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+                const shuffledOptions = shuffle(optionsWithIndex);
+                const newCorrectIndex = shuffledOptions.findIndex(opt => opt.originalIndex === q.correct);
+                return {
+                    question: q.question,
+                    options: shuffledOptions.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+        }
+
+        function loadQuestion() {
+            if (!shuffledQuizData.length) return;
+            const question = shuffledQuizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" />
+                    <span class="option-text">${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+            answered = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Verificar Respuesta';
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (!shuffledQuizData.length) {
+                alert('No hay preguntas cargadas todavía. Envíame las preguntas y las agrego.');
+                return;
+            }
+            if (!answered) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (!selected) {
+                    alert('Por favor selecciona una respuesta');
+                    return;
+                }
+                const selectedIndex = parseInt(selected.value);
+                const isCorrect = selectedIndex === shuffledQuizData[currentQuestion].correct;
+                const resultDiv = document.getElementById('result');
+                if (isCorrect) {
+                    resultDiv.className = 'result correct';
+                    resultDiv.textContent = '✓ ¡Correcto!';
+                    score++;
+                } else {
+                    resultDiv.className = 'result incorrect';
+                    resultDiv.textContent = '✗ Incorrecto. La respuesta correcta es: ' + shuffledQuizData[currentQuestion].options[shuffledQuizData[currentQuestion].correct];
+                }
+                resultDiv.style.display = 'block';
+                document.getElementById('submit-btn').textContent = 'Siguiente';
+                answered = true;
+            } else {
+                currentQuestion++;
+                if (currentQuestion < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        });
+
+        function showFinalScore() {
+            document.getElementById('quiz-form').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 2em; color: #15c39a; margin-bottom: 20px;">¡Quiz Completado!</h2>
+                    <div style="font-size: 3em; color: #43e97b; margin-bottom: 20px;">${score}/${shuffledQuizData.length}</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        ${score === shuffledQuizData.length ? '¡Puntuación perfecta!' : score >= 45 ? '¡Excelente!' : score >= 35 ? '¡Muy bien!' : score >= 25 ? 'Buen trabajo' : 'Intenta nuevamente'}
+                    </p>
+                    <a href="index.html" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        prepareQuizData();
+        loadQuestion();
+    </script>
+</body>
+</html>

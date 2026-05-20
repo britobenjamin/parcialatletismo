@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanzamiento de Bala - Atletismo Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            color: #00f2fe;
+            font-size: 2em;
+        }
+        
+        .progress {
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-label:hover {
+            background: #f5f5f5;
+            border-color: #4facfe;
+        }
+        
+        .option-label input {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .option-label input:checked + .option-text {
+            color: #00f2fe;
+            font-weight: bold;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+        
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .result.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .result.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5576c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Lanzamiento de Bala</h1>
+            <div class="progress">Pregunta <span id="current-question">1</span>/50</div>
+        </div>
+        
+        <form id="quiz-form">
+            <div class="question">
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            
+            <div class="result" id="result"></div>
+            
+            <div class="button-group">
+                <a href="index.html" class="btn-back" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">← Volver</a>
+                <button type="button" class="btn-submit" id="submit-btn">Verificar Respuesta</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "¿Cómo se clasifica el lanzamiento de la bala según el peso del artefacto?",
+                options: ["Lanzamiento ligero", "Lanzamiento pesado", "Lanzamiento mixto", "Lanzamiento variable", "Lanzamiento adaptativo"],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son los lanzamientos considerados 'pesados' en atletismo?",
+                options: ["Bala y disco", "Jabalina y martillo", "Bala y martillo", "Disco y jabalina", "Bala y jabalina"],
+                correct: 2
+            },
+            {
+                question: "¿Cuáles son los lanzamientos considerados 'ligeros' en atletismo?",
+                options: ["Jabalina y disco", "Bala y jabalina", "Disco y martillo", "Bala y martillo", "Jabalina y martillo"],
+                correct: 0
+            },
+            {
+                question: "Según la forma de lanzar, ¿cómo se clasifica el lanzamiento de la jabalina?",
+                options: ["Lanzamiento ligero en rotación", "Lanzamiento ligero en traslación", "Lanzamiento pesado en traslación", "Lanzamiento ligero angular", "Lanzamiento pesado angular"],
+                correct: 1
+            },
+            {
+                question: "¿En cuáles de las siguientes opciones se pueden clasificar correctamente el disco y el martillo?",
+                options: ["Disco: ligero en rotación / Martillo: pesado en rotación", "Disco: pesado en rotación / Martillo: ligero en traslación", "Disco: ligero en traslación / Martillo: pesado en rotación", "Disco: pesado en traslación / Martillo: ligero en rotación", "Disco: ligero en rotación / Martillo: ligero en traslación"],
+                correct: 0
+            },
+            {
+                question: "¿En qué dos categorías puede clasificarse el lanzamiento de la bala según la forma de lanzar?",
+                options: ["Traslación con carrera y traslación sin carrera", "Pesado en traslación (técnica O'Brien) o pesado en rotación (técnica Barischnikov)", "Aceleración lineal y aceleración angular únicamente en categoría femenina", "Técnica frontal y técnica lateral", "Técnica de impulso y técnica de retroceso"],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles fueron las primeras manifestaciones históricas del lanzamiento de la bala?",
+                options: ["Lanzamientos de discos de piedra en los Juegos Olímpicos griegos", "Lanzamientos de piedras y juegos practicados por artilleros en las treguas de batallas", "Competiciones de fuerza en los Juegos Olímpicos de Atenas 1896", "Entrenamientos militares en la Edad Media", "Juegos tradicionales de pueblos nórdicos"],
+                correct: 1
+            },
+            {
+                question: "¿Dónde y en qué año se fijó el peso oficial de 16 libras (7,257 kg) para el lanzamiento de la bala?",
+                options: ["En Edimburgo en 1900", "En Dublín en 1857", "En Londres en 1886", "En París en 1880", "En Berlín en 1870"],
+                correct: 1
+            },
+            {
+                question: "¿En qué año apareció el contenedor circular de madera en la parte frontal del círculo de lanzamiento?",
+                options: ["1896", "1920", "1940", "1960", "1975"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál fue la técnica de Jim Fuch que antecedió a la de O'Brien?",
+                options: ["'The backward spin' (giro completo de 360°)", "'The sideways glide' (planeo lateral con giro de 90°)", "'The rotational throw' (técnica rotacional similar al disco)", "'The forward push' (impulso hacia adelante)", "'The circular motion' (movimiento circular)"],
+                correct: 1
+            },
+            {
+                question: "¿Qué innovación técnica introdujo Parry O'Brien en la década de los 50?",
+                options: ["Lanzar con un paso lateral y giro de 90°", "Colocarse de espaldas a la zona de lanzamiento y efectuar un giro de 180° sumando torsión del tronco a la traslación", "Introducir el desplazamiento circular similar al lanzamiento de disco", "Usar una posición frontal de lanzamiento", "Implementar un giro de 270° en el círculo"],
+                correct: 1
+            },
+            {
+                question: "¿En qué década y quién introdujo la técnica de desplazamiento circular en el lanzamiento de bala?",
+                options: ["En los años 60, el estadounidense Randy Matson", "En los años 70, el ruso Baryschnikov, con un desplazamiento similar al del disco", "En los años 80, el alemán Bill Nieder", "En los años 50, el soviético Vladimir Kuznetsov", "En los años 90, el atleta norteamericano Brian Oldfield"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál fue el primer récord mundial IAAF en lanzamiento de bala y quién lo estableció?",
+                options: ["18,00 m, Parry O'Brien (1953)", "20,06 m, Bill Nieder (1960)", "15,54 m, Ralph Rose (USA) en 1909", "17,50 m, Glenn Hartranft (USA) en 1924", "16,80 m, Vilho Ilvonen (Finlandia) en 1935"],
+                correct: 2
+            },
+            {
+                question: "¿Quién fue el primero en superar los 18 metros en lanzamiento de bala?",
+                options: ["Jim Fuch", "Parry O'Brien (USA, 1953)", "Bill Nieder", "Randy Matson", "Al Feuerbach"],
+                correct: 1
+            },
+            {
+                question: "¿Quién fue el primero en superar los 20 metros en lanzamiento de bala y en qué año?",
+                options: ["Randy Matson (USA), 1965", "Parry O'Brien, 1956 con 19,06 m", "Bill Nieder (USA), 1960 con 20,06 m", "Udo Beyer (RDA), 1975", "Al Feuerbach (USA), 1973"],
+                correct: 2
+            },
+            {
+                question: "¿Cuáles son los tres aspectos mecánicos básicos que determinan la distancia de un lanzamiento?",
+                options: ["Fuerza muscular, coordinación y ritmo de lanzamiento", "Velocidad de salida, ángulo de salida y altura de salida", "Potencia explosiva, técnica de desplazamiento y posición final", "Velocidad, resistencia y precisión", "Técnica, experiencia y concentración"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el ángulo de salida óptimo para el lanzamiento de la bala?",
+                options: ["45°", "30°", "40°", "38°", "42°"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el ángulo de salida del lanzamiento de martillo?",
+                options: ["30°", "41° a 45°", "35°", "50°", "38°"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el ángulo de salida del lanzamiento de disco?",
+                options: ["40°", "30°", "35°", "45°", "25°"],
+                correct: 2
+            },
+            {
+                question: "Según la tabla de relaciones entre distancia y ángulo inicial (velocidad constante de 13,5 m/s), ¿qué ángulo produce el mayor resultado?",
+                options: ["36° con 20,40 m", "41° con 20,73 m", "45° con 20,70 m", "38° con 20,50 m", "43° con 20,65 m"],
+                correct: 1
+            },
+            {
+                question: "¿Cómo se clasifica la estructura del movimiento del lanzamiento de la bala?",
+                options: ["Cíclico, con movimientos variables y valoración cualitativa", "Estructura invariable, movimientos fijos, repetidos y predeterminados; valoración cuantitativa dependiente de velocidad y fuerza", "Acíclico, con movimientos creativos y valoración mixta", "Semi-cíclico con variaciones técnicas", "Dinámico con movimientos adaptables"],
+                correct: 1
+            },
+            {
+                question: "¿Cómo se clasifica la aceleración del implemento en la técnica O'Brien del lanzamiento de bala?",
+                options: ["Aceleración angular", "Aceleración lineal con carrera", "Aceleración lineal sin carrera", "Aceleración variable", "Aceleración progresiva"],
+                correct: 2
+            },
+            {
+                question: "¿Qué tipo de aceleración del implemento corresponde a la técnica Baryshnikov en la bala y al disco y martillo?",
+                options: ["Aceleración lineal sin carrera", "Aceleración angular", "Aceleración lineal con carrera", "Aceleración mixta", "Aceleración explosiva"],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son las dos técnicas diferenciadas que existen actualmente para el lanzamiento de la bala?",
+                options: ["Técnica frontal y técnica lateral", "Técnica de traslación rectilínea (O'Brien) y técnica de traslación angular (Baryshnikov)", "Técnica de impulso y técnica de rotación femenina", "Técnica de carrera y técnica parada", "Técnica moderna y técnica clásica"],
+                correct: 1
+            },
+            {
+                question: "Según el material, ¿qué diferencia existe entre técnica y estilo?",
+                options: ["La técnica es propia de cada atleta y el estilo es el modelo estandarizado", "La técnica es el modelo estandarizado biomecanicamente sólido; el estilo es el patrón individual de llevar a cabo una habilidad", "No existe diferencia; ambos términos son intercambiables", "La técnica es el estilo que usa el campeón", "Son términos que se usan en diferentes deportes"],
+                correct: 1
+            },
+            {
+                question: "¿Por qué no siempre es aconsejable copiar la técnica de un campeón?",
+                options: ["Porque cada campeón usa una técnica prohibida por el reglamento", "Porque la técnica de un campeón no siempre reúne las condiciones de ser biomecanicamente sólida y físicamente eficaz", "Porque los campeones tienen condiciones físicas que ningún otro atleta puede replicar", "Porque cada atleta debe inventar su propia técnica", "Porque las técnicas cambian cada año"],
+                correct: 1
+            },
+            {
+                question: "Según Donskoi y Zatsiorski, ¿qué conforman los sistemas de movimientos?",
+                options: ["La suma de movimientos parciales agrupados en acciones integrales, con elementos espaciales y temporales", "Los patrones individuales de cada atleta en competencia oficial", "El conjunto de ejercicios de familiarización previos al gesto técnico", "Las rutinas de calentamiento antes de competir", "Los movimientos básicos de cualquier deporte"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la primera fase del lanzamiento de la bala según la técnica O'Brien?",
+                options: ["Posición inicial de salida", "Toma del implemento (base de los dedos)", "Posición de agrupado", "Balanza", "Desplazamiento"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la secuencia correcta de fases del lanzamiento de la bala técnica O'Brien?",
+                options: ["Toma → Posición inicial → Balanza → Agrupado → Desplazamiento → Posición final → Lanzamiento → Saque → Inversión", "Agrupado → Balanza → Toma → Desplazamiento → Saque → Inversión → Caída", "Posición inicial → Desplazamiento → Agrupado → Balanza → Saque → Inversión → Caída", "Toma → Balanza → Desplazamiento → Agrupado → Lanzamiento → Saque → Inversión", "Posición inicial → Agrupado → Balanza → Desplazamiento → Lanzamiento → Saque → Caída"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la posición del atleta al inicio de la técnica O'Brien respecto a la zona de lanzamiento?",
+                options: ["De frente a la zona de lanzamiento", "De costado a 90° respecto a la zona de lanzamiento", "De espaldas a la zona de lanzamiento", "De lado con giro de 45°", "En ángulo de 30° hacia la zona"],
+                correct: 2
+            },
+            {
+                question: "¿Cuántos grados de giro realiza el atleta con la técnica O'Brien durante el desplazamiento?",
+                options: ["90°", "360°", "180°", "270°", "120°"],
+                correct: 2
+            },
+            {
+                question: "¿Qué es la 'inversión' en las fases del lanzamiento de la bala?",
+                options: ["El momento en que el atleta coloca la bala en posición de lanzamiento", "La última fase del gesto técnico, posterior al saque, donde el atleta invierte la posición de los pies para recuperar el equilibrio y no salirse del círculo", "El desplazamiento hacia el centro del círculo", "El giro del tronco antes del lanzamiento", "La acción de frenar después del saque"],
+                correct: 1
+            },
+            {
+                question: "¿Cuántos grados de giro efectuaba Jim Fuch con su técnica 'the sideways glide'?",
+                options: ["180°", "360°", "90°", "270°", "45°"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el peso oficial de la bala para varones seniors?",
+                options: ["6 kg", "5 kg", "7,260 kg", "7 kg", "7,5 kg"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el peso oficial de la bala para mujeres seniors, juniors y juveniles?",
+                options: ["4,000 kg", "5,000 kg", "6,000 kg", "3,500 kg", "4,500 kg"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el peso de la bala para varones juveniles?",
+                options: ["7,260 kg", "5 kg", "6 kg", "4 kg", "5,5 kg"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el diámetro reglamentario de la bala para varones?",
+                options: ["95 a 110 mm", "110 a 130 mm", "130 a 150 mm", "100 a 120 mm", "115 a 135 mm"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el diámetro reglamentario de la bala para mujeres?",
+                options: ["95 a 110 mm", "110 a 130 mm", "80 a 95 mm", "100 a 115 mm", "85 a 105 mm"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el peso de la jabalina para varones seniors y juniors?",
+                options: ["700 g (juveniles) y 800 g (junior/senior)", "600 g para todos", "900 g", "750 g y 850 g", "700 g para todos"],
+                correct: 0
+            },
+            {
+                question: "¿Desde qué estructura se lanzaba la bala inicialmente antes de usarse el círculo?",
+                options: ["Desde una tarima de madera elevada", "Desde una plataforma de cemento rectangular", "Desde una zona de tierra compactada sin delimitación", "Desde una piedra grande", "Desde un podio de metal"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes es un ejercicio de familiarización con el implemento?",
+                options: ["Efectuar desplazamientos de espaldas a pata coja en forma alternativa", "Colocar la bala en el piso y levantarla, lanzarla verticalmente o hacerla circular alrededor del cuerpo", "Apoyarse sobre el contenedor con pies juntos y efectuar flexión-extensión de piernas", "Correr alrededor del círculo con la bala", "Lanzar la bala contra una pared"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es un ejercicio de motricidad de base para el lanzamiento de la bala?",
+                options: ["Lanzar la bala con una mano hacia arriba y recibirla con la otra", "Individual con pies fijos y brazos en cruz: girar hombros sin desplazar caderas; luego con tren superior fijo girar el tren inferior", "En parejas lanzar la bala con extensión rápida de brazo", "Saltar sobre el implemento", "Hacer ejercicios de fuerza en el gimnasio"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de los siguientes corresponde a un ejercicio para explorar la trayectoria de impulsión desde parado?",
+                options: ["Colocar la bala en el antebrazo y dejarla rodar hacia la mano", "En parejas lanzar la bala con torsión de tronco sin emplear las piernas, luego agregando acción de piernas", "Apoyarse sobre el contenedor con pies juntos y dejarse caer hacia el interior del círculo", "Hacer flexiones manteniendo la bala", "Lanzar la bala alternadamente con ambas manos"],
+                correct: 1
+            },
+            {
+                question: "¿Qué ejercicio de familiarización previa al implemento se realiza con la pelota medicinal sobre el cuello y cara en posición lateral?",
+                options: ["Dejarse caer sobre la pierna del brazo de lanzamiento e impulsar con extensión de esa pierna", "Lanzar la pelota hacia atrás con flexión de piernas y brazos extendidos", "Pasar la pelota de una mano a la otra circularmente alrededor del cuerpo", "Girar la pelota alrededor del cuerpo", "Hacer movimientos circulares con los brazos"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el objetivo del ejercicio donde el atleta se apoya sobre el contenedor con pies juntos y efectúa flexión y extensión brusca de piernas?",
+                options: ["Mejorar la fuerza explosiva de los brazos en el saque", "Dominar y ampliar el movimiento de desplazamiento hacia el interior del círculo", "Familiarizarse con el peso del implemento y su manipulación", "Fortalecer los tobillos", "Mejorar el equilibrio general"],
+                correct: 1
+            },
+            {
+                question: "¿Cuáles son los tres aspectos que determinan la distancia obtenida en el lanzamiento de bala, según la mecánica?",
+                options: ["Velocidad de carrera, posición del tronco y ángulo de caída", "Velocidad de salida, ángulo de salida y altura de salida", "Fuerza muscular, coordinación de brazos y ritmo del desplazamiento", "Técnica, potencia y concentración", "Velocidad, resistencia y precisión"],
+                correct: 1
+            },
+            {
+                question: "¿En qué plano se produce principalmente el movimiento de desplazamiento hacia el centro del círculo en la técnica O'Brien?",
+                options: ["Plano frontal", "Plano horizontal", "Plano sagital", "Plano transversal", "Plano oblicuo"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál de los siguientes lanzamientos con pelota medicinal corresponde a los ejercicios preparatorios descriptos en el material?",
+                options: ["Lanzamiento hacia adelante extendiendo los brazos desde posición con la pelota en el pecho con ambas manos", "Lanzamiento circular a un compañero a 10 metros de distancia", "Lanzamiento desde posición sentada sobre banco con giro de tronco", "Lanzamiento por encima de la cabeza", "Lanzamiento lateral con giro"],
+                correct: 0
+            },
+            {
+                question: "Según la tabla de relación entre velocidad y distancia (ángulo constante), al pasar de 13 m/s a 14 m/s con altura de 2,10 m, ¿cuánto aumenta la distancia aproximadamente?",
+                options: ["Aumenta de 19,20 m a 21,97 m (casi 3 metros más)", "Aumenta de 14,27 m a 16,64 m (poco más de 2 metros más)", "Aumenta de 12,10 m a 14,27 m (más de 2 metros)", "Aumenta de 18,50 m a 20,15 m (casi 1,5 metros más)", "Aumenta de 20,10 m a 22,30 m (más de 2 metros)"],
+                correct: 0
+            },
+            {
+                question: "¿Qué afirman los Sistemas de Movimientos de Donskoi y Zatsiorski sobre el objetivo de los movimientos en la técnica deportiva?",
+                options: ["Que los movimientos deben ser libres y creativos para adaptarse a cada competencia", "Que los movimientos tienen como objetivo final alcanzar un alto resultado deportivo, están dirigidos a un fin y en correspondencia con un objetivo", "Que los movimientos deben copiarse del campeón vigente para garantizar el éxito", "Que cada atleta debe desarrollar su propio estilo independiente", "Que los movimientos son secundarios frente a la fuerza física"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let shuffledQuizData = [];
+
+        // Función para barajar array (Fisher-Yates)
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Función para preparar preguntas con respuestas barajadas
+        function prepareQuizData() {
+            shuffledQuizData = shuffle(quizData).map(q => {
+                const optionsWithIndex = q.options.map((opt, idx) => ({
+                    text: opt,
+                    originalIndex: idx
+                }));
+                const shuffledOptions = shuffle(optionsWithIndex);
+                const newCorrectIndex = shuffledOptions.findIndex(
+                    opt => opt.originalIndex === q.correct
+                );
+                return {
+                    question: q.question,
+                    options: shuffledOptions.map(opt => opt.text),
+                    correct: newCorrectIndex
+                };
+            });
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" />
+                    <span class="option-text">${option}</span>
+                `;
+                optionsContainer.appendChild(label);
+            });
+            
+            answered = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Verificar Respuesta';
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (!answered) {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                if (!selected) {
+                    alert('Por favor selecciona una respuesta');
+                    return;
+                }
+                
+                const selectedIndex = parseInt(selected.value);
+                const isCorrect = selectedIndex === shuffledQuizData[currentQuestion].correct;
+                
+                const resultDiv = document.getElementById('result');
+                if (isCorrect) {
+                    resultDiv.className = 'result correct';
+                    resultDiv.textContent = '✓ ¡Correcto!';
+                    score++;
+                } else {
+                    resultDiv.className = 'result incorrect';
+                    resultDiv.textContent = '✗ Incorrecto. La respuesta correcta es: ' + shuffledQuizData[currentQuestion].options[shuffledQuizData[currentQuestion].correct];
+                }
+                resultDiv.style.display = 'block';
+                document.getElementById('submit-btn').textContent = 'Siguiente';
+                answered = true;
+            } else {
+                currentQuestion++;
+                if (currentQuestion < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showFinalScore();
+                }
+            }
+        });
+
+        function showFinalScore() {
+            document.getElementById('quiz-form').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="font-size: 2em; color: #00f2fe; margin-bottom: 20px;">¡Quiz Completado!</h2>
+                    <div style="font-size: 3em; color: #4facfe; margin-bottom: 20px;">${score}/${shuffledQuizData.length}</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        ${score === shuffledQuizData.length ? '¡Puntuación perfecta!' : score >= 40 ? '¡Excelente!' : score >= 30 ? '¡Muy bueno!' : score >= 20 ? 'Buen trabajo' : score >= 10 ? 'Resultado aceptable' : 'Intenta nuevamente'}
+                    </p>
+                    <a href="index.html" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        prepareQuizData();
+        loadQuestion();
+    </script>
+</body>
+</html>
